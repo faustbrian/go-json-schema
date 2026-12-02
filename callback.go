@@ -28,7 +28,7 @@ func callKeywordCompiler(
 ) (evaluator KeywordEvaluator, err error) {
 	defer containCallbackPanic(ctx, "custom keyword compiler", &err)
 
-	evaluator, err = compiler.Compile(ctx, dialect, value)
+	evaluator, err = compiler.Compile(ctx, dialect, value) //nolint:nilaway // WithVocabulary rejects nil compilers with interfaceIsNil, so policy.keywords holds only non-nil compilers.
 	return evaluator, redactCallbackError("custom keyword compiler", err)
 }
 

@@ -323,7 +323,7 @@ func (compiler *schemaCompiler) compile(value *jsonValue) (*schemaPlan, error) {
 			)
 		}
 
-		boolean := value.boolean
+		boolean := value.boolean //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		plan := &schemaPlan{
 			boolean:      &boolean,
 			resource:     compiler.schemaResource(compiler.resourceFor[value]),
@@ -907,7 +907,7 @@ func (compiler *schemaCompiler) indexLocations(value *jsonValue, location string
 	compiler.locations[value] = location
 	switch value.kind {
 	case kindArray:
-		for index, child := range value.array {
+		for index, child := range value.array { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 			compiler.indexLocations(
 				child,
 				location+"/"+strconv.Itoa(index),
@@ -920,6 +920,8 @@ func (compiler *schemaCompiler) indexLocations(value *jsonValue, location string
 				location+"/"+escapePointerToken(name),
 			)
 		}
+	case kindNull, kindBoolean, kindNumber, kindString:
+		// Other values need no handling here.
 	}
 }
 
@@ -1016,7 +1018,7 @@ func (
 	if dependencies, exists := object["dependencies"]; exists && dependencies.kind == kindObject {
 		for _, name := range sortedStringKeys(dependencies.object) {
 			dependency := dependencies.object[name]
-			if dependency.kind == kindObject || dependency.kind == kindBoolean {
+			if dependency.kind == kindObject || dependency.kind == kindBoolean { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 				children = append(children, dependency)
 			}
 		}
@@ -1036,6 +1038,8 @@ func contentKeywordsSupported(dialect Dialect) bool {
 	switch dialect {
 	case Draft7, Draft201909, Draft202012:
 		return true
+	case Draft3, Draft4, Draft6:
+		fallthrough
 	default:
 		return false
 	}
@@ -1045,6 +1049,8 @@ func unevaluatedKeywordsSupported(dialect Dialect) bool {
 	switch dialect {
 	case Draft201909, Draft202012:
 		return true
+	case Draft3, Draft4, Draft6, Draft7:
+		fallthrough
 	default:
 		return false
 	}
@@ -1159,6 +1165,8 @@ func (
 				return nil, fmt.Errorf("%w: unresolved local $ref %q", ErrInvalidSchema, safeResourceIdentifier(reference))
 			}
 			current = current.array[index]
+		case kindNull, kindBoolean, kindNumber, kindString:
+			fallthrough
 		default:
 			return nil, fmt.Errorf("%w: unresolved local $ref %q", ErrInvalidSchema, safeResourceIdentifier(reference))
 		}
@@ -1278,7 +1286,7 @@ func (
 	}
 	// resolveReference has already parsed and normalized the same reference.
 	parsed, _ := url.Parse(reference)
-	if parsed.Fragment == "" {
+	if parsed.Fragment == "" { //nolint:nilaway // resolveReference above returned an error when url.Parse failed on the same reference.
 		return target, "", nil
 	}
 	resource := compiler.resourceFor[target]
@@ -1519,7 +1527,7 @@ func compileKeywordSchema(
 	value *jsonValue,
 	compiler *schemaCompiler,
 ) (*schemaPlan, error) {
-	if value.kind == kindBoolean && !compiler.dialectFor(value).supportsBooleanSchemas() {
+	if value.kind == kindBoolean && !compiler.dialectFor(value).supportsBooleanSchemas() { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		boolean := value.boolean
 
 		return &schemaPlan{boolean: &boolean}, nil
@@ -1756,6 +1764,8 @@ func compileTypes(
 		}
 
 		return result, nil
+	case kindNull, kindBoolean, kindNumber, kindObject:
+		fallthrough
 	default:
 		return nil, fmt.Errorf("%w: type must be a string or array", ErrInvalidSchema)
 	}
@@ -2036,7 +2046,7 @@ func (
 	if plan.hasConst && !equalJSON(plan.constant, instance) {
 		return false, nil
 	}
-	if instance.kind == kindNumber {
+	if instance.kind == kindNumber { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		for _, minimum := range plan.minimums {
 			comparison := compareNumber(instance.number, minimum.number)
 			if comparison < 0 || comparison == 0 && minimum.exclusive {
@@ -2222,7 +2232,7 @@ func (
 				}
 			}
 			if plan.propertyNames != nil {
-				valid, err := plan.propertyNames.evaluate(
+				valid, err := plan.propertyNames.evaluate( //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 					&jsonValue{kind: kindString, text: name},
 					dialect,
 					state,
@@ -2308,7 +2318,7 @@ func (plan *schemaPlan) validateContent(
 	if plan.contentMediaType == "" {
 		return true, nil
 	}
-	mediaType, _, err := mime.ParseMediaType(plan.contentMediaType)
+	mediaType, _, err := mime.ParseMediaType(plan.contentMediaType) //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 	if err != nil {
 		return true, nil
 	}
@@ -2329,7 +2339,7 @@ func (plan *schemaPlan) referenceTarget(state *evaluationState) *schemaPlan {
 	target := plan.reference
 	if plan.dynamicReference != "" {
 		for _, resource := range state.dynamicScope {
-			if candidate := resource.dynamicAnchors[plan.dynamicReference]; candidate != nil {
+			if candidate := resource.dynamicAnchors[plan.dynamicReference]; candidate != nil { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 				return candidate
 			}
 		}
@@ -2379,8 +2389,8 @@ func (
 	state *evaluationState,
 ) (map[int]struct{}, error) {
 	matched := make(map[int]struct{})
-	for index, item := range instance.array {
-		valid, err := plan.contains.evaluate(item, dialect, state)
+	for index, item := range instance.array { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
+		valid, err := plan.contains.evaluate(item, dialect, state) //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 		if err != nil {
 			return nil, err
 		}
@@ -2410,7 +2420,7 @@ func (
 		return nil, err
 	}
 	evaluated := make(map[int]struct{})
-	if instance.kind != kindArray {
+	if instance.kind != kindArray { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		return evaluated, nil
 	}
 
@@ -2491,7 +2501,7 @@ func (
 			branch = plan.then
 			if err := mergeEvaluatedItems(
 				evaluated,
-				plan.condition,
+				plan.condition, //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 				instance,
 				dialect,
 				state,
@@ -2547,7 +2557,7 @@ func mergeEvaluatedItems(
 		destination[index] = struct{}{}
 	}
 	if plan.unevaluatedItems != nil {
-		for index := range instance.array {
+		for index := range instance.array { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 			destination[index] = struct{}{}
 		}
 	}
@@ -2573,7 +2583,7 @@ func (
 		return nil, err
 	}
 	evaluated := make(map[string]struct{})
-	if instance.kind != kindObject {
+	if instance.kind != kindObject { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		return evaluated, nil
 	}
 
@@ -2583,7 +2593,7 @@ func (
 		}
 	}
 	for name := range instance.object {
-		for _, pattern := range plan.patternProperties {
+		for _, pattern := range plan.patternProperties { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 			patternMatched, err := pattern.pattern.matchString(name)
 			if err != nil {
 				return nil, err
@@ -2732,8 +2742,8 @@ func mergeEvaluatedProperties(
 	for name := range properties {
 		destination[name] = struct{}{}
 	}
-	if plan.unevaluatedProperties != nil {
-		for name := range instance.object {
+	if plan.unevaluatedProperties != nil { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
+		for name := range instance.object { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 			destination[name] = struct{}{}
 		}
 	}
@@ -2758,7 +2768,7 @@ func matchesType(value *jsonValue, expected string, dialect Dialect) bool {
 	case "any":
 		return true
 	case "null":
-		return value.kind == kindNull
+		return value.kind == kindNull //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 	case "boolean":
 		return value.kind == kindBoolean
 	case "object":

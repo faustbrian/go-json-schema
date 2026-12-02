@@ -175,7 +175,7 @@ func hasDuplicateJSONMembers(raw string) bool {
 			return false // The caller already admitted exactly one JSON value.
 		}
 		if delimiter, ok := token.(json.Delim); ok && (delimiter == '}' || delimiter == ']') {
-			frames = frames[:len(frames)-1]
+			frames = frames[:len(frames)-1] //nolint:nilaway // json.Decoder emits a closing delimiter only after its opening one, which pushed a frame below.
 			continue
 		}
 		if len(frames) > 0 && frames[len(frames)-1].names != nil {

@@ -9,7 +9,7 @@ import (
 )
 
 func equalJSON(left *jsonValue, right *jsonValue) bool {
-	if left.kind != right.kind {
+	if left.kind != right.kind { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		return false
 	}
 
@@ -116,7 +116,7 @@ func writeCanonicalJSONHash(digest hash.Hash, value *jsonValue) {
 	switch value.kind {
 	case kindNull:
 	case kindBoolean:
-		if value.boolean {
+		if value.boolean { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 			_, _ = digest.Write([]byte{1})
 		} else {
 			_, _ = digest.Write([]byte{0})

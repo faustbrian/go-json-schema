@@ -192,6 +192,8 @@ func (schema *Schema) ValidateOutput(
 			); err != nil {
 				return OutputUnit{}, err
 			}
+		case OutputFlag, OutputDetailed:
+			fallthrough
 		default:
 			output.Errors = detailedErrors(errors)
 		}
@@ -269,7 +271,7 @@ func (plan *schemaPlan) verboseOutputUnits(
 		if keyword == "$defs" || keyword == "definitions" {
 			keywordAnnotations = nil
 		}
-		if annotation, exists := plan.annotations[keyword]; exists {
+		if annotation, exists := plan.annotations[keyword]; exists { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 			if !plan.annotationApplies(keyword, instance) {
 				continue
 			}
@@ -474,7 +476,7 @@ func (plan *schemaPlan) verboseKeywordChildren(
 		}
 		children := make([]OutputUnit, 0)
 		for _, name := range sortedStringKeys(plan.properties) {
-			value, exists := instance.object[name]
+			value, exists := instance.object[name] //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 			if !exists {
 				continue
 			}
@@ -843,7 +845,7 @@ func (plan *schemaPlan) verboseAppliedSchemaUnits(
 	referenced bool,
 	state *evaluationState,
 ) ([]OutputUnit, error) {
-	if plan.boolean != nil {
+	if plan.boolean != nil { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 		unit := OutputUnit{
 			Valid:            *plan.boolean,
 			KeywordLocation:  evaluationPath,
@@ -1061,7 +1063,7 @@ func (plan *schemaPlan) collectAnnotations(
 	instanceLocation string,
 	state *evaluationState,
 ) ([]OutputUnit, error) {
-	dialect = effectiveDialect(plan.dialect, dialect)
+	dialect = effectiveDialect(plan.dialect, dialect) //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 	if err := state.consumeOperation(); err != nil {
 		return nil, err
 	}
@@ -1133,7 +1135,7 @@ func (plan *schemaPlan) collectAnnotations(
 		}
 		annotations = append(annotations, fromReference...)
 	}
-	if instance.kind == kindObject {
+	if instance.kind == kindObject { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		objectAnnotations, err := plan.collectObjectAnnotations(
 			instance,
 			dialect,
@@ -1213,11 +1215,11 @@ func (plan *schemaPlan) collectObjectAnnotations(
 	state *evaluationState,
 ) ([]OutputUnit, error) {
 	annotations := make([]OutputUnit, 0)
-	for _, name := range sortedStringKeys(instance.object) {
+	for _, name := range sortedStringKeys(instance.object) { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		value := instance.object[name]
 		location := instanceLocation + "/" + escapePointerToken(name)
 		matched := false
-		if property := plan.properties[name]; property != nil {
+		if property := plan.properties[name]; property != nil { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 			matched = true
 			child, err := property.collectAnnotations(value, dialect, location, state)
 			if err != nil {
@@ -1293,7 +1295,7 @@ func (plan *schemaPlan) collectArrayAnnotations(
 	state *evaluationState,
 ) ([]OutputUnit, error) {
 	annotations := make([]OutputUnit, 0)
-	for index, childPlan := range plan.prefixItems[:min(len(plan.prefixItems), len(instance.array))] {
+	for index, childPlan := range plan.prefixItems[:min(len(plan.prefixItems), len(instance.array))] { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 		child, err := childPlan.collectAnnotations(
 			instance.array[index],
 			dialect,
@@ -1370,7 +1372,7 @@ func (plan *schemaPlan) collectOutput(
 	if err := state.consumeOperation(); err != nil {
 		return nil, nil, err
 	}
-	if plan.boolean != nil {
+	if plan.boolean != nil { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 		if *plan.boolean {
 			return nil, nil, nil
 		}
@@ -1596,7 +1598,7 @@ func (plan *schemaPlan) collectOutput(
 			"instance does not equal the required value",
 		))
 	}
-	if instance.kind == kindNumber {
+	if instance.kind == kindNumber { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 		for _, minimum := range plan.minimums {
 			comparison := compareNumber(instance.number, minimum.number)
 			if belowMinimum(comparison, minimum.exclusive) {
@@ -2106,7 +2108,7 @@ func (plan *schemaPlan) outputErrorAt(
 		Error:            message,
 	}
 	if referenced {
-		unit.AbsoluteKeywordLocation = plan.absoluteKeywordLocation(plan.location)
+		unit.AbsoluteKeywordLocation = plan.absoluteKeywordLocation(plan.location) //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 	}
 	return unit
 }
@@ -2176,11 +2178,11 @@ func (plan *schemaPlan) customKeywordAnnotation(
 }
 
 func (plan *schemaPlan) keywordLocation(keyword string) string {
-	return plan.location + "/" + escapePointerToken(keyword)
+	return plan.location + "/" + escapePointerToken(keyword) //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 }
 
 func (plan *schemaPlan) absoluteKeywordLocation(location string) string {
-	if plan.absoluteBase == "" {
+	if plan.absoluteBase == "" { //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
 		return ""
 	}
 	return strings.TrimSuffix(plan.absoluteBase, "#") + "#" + location
@@ -2191,7 +2193,7 @@ func escapePointerToken(value string) string {
 }
 
 func jsonValueOutput(value *jsonValue) any {
-	switch value.kind {
+	switch value.kind { //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 	case kindNull:
 		return nil
 	case kindBoolean:
@@ -2220,8 +2222,8 @@ func jsonValueOutput(value *jsonValue) any {
 func (plan *schemaPlan) annotationApplies(keyword string, instance *jsonValue) bool {
 	switch keyword {
 	case "contentSchema":
-		_, hasMediaType := plan.annotations["contentMediaType"]
-		return instance.kind == kindString && hasMediaType
+		_, hasMediaType := plan.annotations["contentMediaType"] //nolint:nilaway // compiled schemaPlan maps hold only non-nil plans; compile never returns a nil plan with a nil error.
+		return instance.kind == kindString && hasMediaType      //nolint:nilaway // parsed jsonValue objects and arrays hold only non-nil values; parser.value never returns nil with a nil error.
 	case "contentEncoding", "contentMediaType", "format":
 		return instance.kind == kindString
 	default:

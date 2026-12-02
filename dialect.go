@@ -33,6 +33,8 @@ func (dialect Dialect) supportsBooleanSchemas() bool {
 	switch dialect {
 	case Draft6, Draft7, Draft201909, Draft202012:
 		return true
+	case Draft3, Draft4:
+		fallthrough
 	default:
 		return false
 	}
@@ -42,6 +44,8 @@ func (dialect Dialect) usesMathematicalIntegers() bool {
 	switch dialect {
 	case Draft6, Draft7, Draft201909, Draft202012:
 		return true
+	case Draft3, Draft4:
+		fallthrough
 	default:
 		return false
 	}
@@ -51,6 +55,8 @@ func (dialect Dialect) referenceReplacesSiblings() bool {
 	switch dialect {
 	case Draft3, Draft4, Draft6, Draft7:
 		return true
+	case Draft201909, Draft202012:
+		fallthrough
 	default:
 		return false
 	}

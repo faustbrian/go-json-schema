@@ -596,7 +596,7 @@ func validIDNRune(character rune) bool {
 
 func validURI(value string) bool {
 	parsed, valid := parseIdentifier(value, false)
-	return valid && parsed.Scheme != ""
+	return valid && parsed.Scheme != "" //nolint:nilaway // parseIdentifier returns a nil URL only with valid false, which short-circuits this read.
 }
 
 func validURIReference(value string) bool {
@@ -606,7 +606,7 @@ func validURIReference(value string) bool {
 
 func validIRI(value string) bool {
 	parsed, valid := parseIdentifier(value, true)
-	return valid && parsed.Scheme != ""
+	return valid && parsed.Scheme != "" //nolint:nilaway // parseIdentifier returns a nil URL only with valid false, which short-circuits this read.
 }
 
 func validIRIReference(value string) bool {
