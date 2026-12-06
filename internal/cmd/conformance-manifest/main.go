@@ -98,6 +98,9 @@ func (generator manifestGenerator) generate(output string) error {
 	if err != nil {
 		return err
 	}
+	// The checked Close before the rename reports a failed flush; this one
+	// releases the handle on every early return.
+	defer func() { _ = temporary.Close() }()
 	temporaryName := temporary.Name()
 	defer func() { _ = generator.remove(temporaryName) }()
 	if _, err := fmt.Fprintln(
