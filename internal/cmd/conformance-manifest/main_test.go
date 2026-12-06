@@ -148,6 +148,12 @@ func TestManifestGeneratorPropagatesEveryIOFailure(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			file := &manifestTestFile{}
 			generator := testManifestGenerator(file)
+			generator.remove = func(string) error {
+				if file.closes == 0 {
+					t.Error("temporary manifest removed while open")
+				}
+				return nil
+			}
 			test.configure(&generator, file)
 			err := generator.generate("manifest.tsv")
 			if err == nil || test.name != "fixture parse" && !errors.Is(err, errManifestBoundary) {
