@@ -17,6 +17,7 @@ type manifestTestFile struct {
 	writes    int
 	failWrite int
 	closeErr  error
+	closes    int
 }
 
 func (file *manifestTestFile) Write(data []byte) (int, error) {
@@ -29,7 +30,10 @@ func (file *manifestTestFile) Write(data []byte) (int, error) {
 
 func (*manifestTestFile) Name() string { return "temporary-manifest" }
 
-func (file *manifestTestFile) Close() error { return file.closeErr }
+func (file *manifestTestFile) Close() error {
+	file.closes++
+	return file.closeErr
+}
 
 func TestGenerateReproducesCommittedManifest(t *testing.T) {
 	t.Chdir(filepath.Join("..", "..", ".."))
@@ -144,10 +148,21 @@ func TestManifestGeneratorPropagatesEveryIOFailure(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			file := &manifestTestFile{}
 			generator := testManifestGenerator(file)
+			generator.remove = func(string) error {
+				if file.closes == 0 {
+					t.Error("temporary manifest removed while open")
+				}
+				return nil
+			}
 			test.configure(&generator, file)
 			err := generator.generate("manifest.tsv")
 			if err == nil || test.name != "fixture parse" && !errors.Is(err, errManifestBoundary) {
 				t.Fatalf("got %v, want boundary failure", err)
+			}
+			// Every failure after the temporary file exists still closes it.
+			created := test.name != "revision" && test.name != "create temporary"
+			if created && file.closes == 0 {
+				t.Fatal("temporary manifest left open")
 			}
 		})
 	}

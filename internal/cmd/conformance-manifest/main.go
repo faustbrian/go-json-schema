@@ -99,7 +99,13 @@ func (generator manifestGenerator) generate(output string) error {
 		return err
 	}
 	temporaryName := temporary.Name()
-	defer func() { _ = generator.remove(temporaryName) }()
+	// Close before removing, so the handle is released on every early
+	// return and Windows can delete the file. The checked Close before the
+	// rename still reports a failed flush.
+	defer func() {
+		_ = temporary.Close()
+		_ = generator.remove(temporaryName)
+	}()
 	if _, err := fmt.Fprintln(
 		temporary,
 		"revision\tdraft\tfile\tgroups\tcases\tpass\tskip\tfailure\tsha256",
