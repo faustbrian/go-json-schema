@@ -2,6 +2,13 @@
   "schema_version": 2,
   "entries": [
     {
+      "rule_id": "context/no-background",
+      "path": "cmd/bowtie-json-schema/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "55f8d7b59799085fb05a85b0e4cab8f2c92fabde83009292d70baf7f4a9dda04",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "compiler.go",
       "message_key": "missing-cases",
@@ -48,6 +55,20 @@
       "path": "dialect.go",
       "message_key": "missing-cases",
       "source_fingerprint": "ef46f20980445a2f2503e1599cfe3e9f292ed7a235ceac8181322bc5a508a49f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "evaluate.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "08683d880452a4cb9c634612a5fb75b4ef9deae6a3a301d13329f82c5823c54a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "evaluate.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "67701afc2a9b00fbd57646cc4e1325b9fd28741eb782840c3a19b5209c7bf402",
       "count": 1
     },
     {
@@ -149,10 +170,24 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-stored-context",
+      "path": "json.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "ea06ae1caedb0e28ff6b19de8c8c8703657358bceac153293093ff8b548b1438",
+      "count": 1
+    },
+    {
       "rule_id": "nil-flow",
       "path": "json_equal.go",
       "message_key": "nil-field-access",
       "source_fingerprint": "37a7cd1d75f21a4d126c64effdb1c8cfbd4b7ccd59a394674a9bcf368265d82b",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "metaschema.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "9ed175b9ebeff039c216d61006dc624e137447f05da18441a32dea0597d4afcb",
       "count": 1
     },
     {
