@@ -31,6 +31,4 @@ go test -run '^$' -bench . -benchmem -count=10
 Record the Go version, dependency versions, GOOS/GOARCH, CPU, benchmark count,
 limits, and raw output. The checked-in baseline and interpretation guidance
 live in the parent module's
-[performance guide](../../docs/performance.md). Shared construction,
-ownership, lifecycle, and composition expectations are in the versioned
-[Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md).
+[performance guide](../../docs/performance.md).

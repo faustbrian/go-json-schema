@@ -137,15 +137,12 @@ examples, operations, and maintainer references. Normative behavior decisions
 are recorded in the [specification decision register](docs/specification-decisions.md).
 Support requests belong in [SUPPORT.md](SUPPORT.md), and suspected
 vulnerabilities follow [SECURITY.md](SECURITY.md).
-Shared construction, ownership, lifecycle, and composition expectations are in
-the versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.5.6/docs/ecosystem/README.md)
-and its [Protocols and descriptions family](https://github.com/faustbrian/go-library-tools/blob/v1.5.6/docs/ecosystem/design-language.md#package-families-and-selection).
 
 ## Development
 
-`make check` runs formatting, module, vet, tests, fixture provenance,
-conformance-manifest, and Bowtie protocol gates offline after dependencies are
-available. `go test -race ./...` is the concurrency gate. See
+`scripts/check.sh` runs the same vet, race-enabled test, lint, vulnerability
+and gosec checks as CI; CI also runs the fixture provenance,
+conformance-manifest, Bowtie protocol and documentation checks. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for fixture and behavior changes.
 
 ## License

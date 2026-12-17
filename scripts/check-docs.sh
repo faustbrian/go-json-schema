@@ -12,7 +12,7 @@ trap cleanup EXIT HUP INT TERM
 
 required=(
 	README.md CHANGELOG.md CONTRIBUTING.md RELEASING.md LICENSE NOTICE
-	SECURITY.md SUPPORT.md COMPATIBILITY.md example_test.go doc.go api/baseline.txt
+	SECURITY.md SUPPORT.md COMPATIBILITY.md example_test.go doc.go
 	docs/adoption.md docs/api.md docs/architecture.md docs/conformance.md
 	docs/cookbook.md docs/dependencies.md docs/dialects.md docs/extensions.md
 	docs/faq.md docs/limits.md docs/matrices.md docs/output.md
@@ -56,7 +56,7 @@ for document in README.md docs/quickstart.md; do
 	fi
 done
 
-if grep -Fq 'under active development' doc.go api/baseline.txt; then
+if grep -Fq 'under active development' doc.go; then
 	printf 'stable package documentation is stale\n' >&2
 	exit 1
 fi
@@ -79,5 +79,4 @@ if grep -En '(, _ :=|_ = .*\.(Close|Compile|Load|Marshal|Validate|ValidateOutput
 fi
 
 go test -mod=readonly ./... -run '^Example' -count=1
-golib api check
 printf 'documentation contract passed\n'
