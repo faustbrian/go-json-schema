@@ -26,7 +26,7 @@ API_MODULES=(.)
 TEST_TAGS=""
 # false runs build, vet and test per module against its own go.mod, for repos
 # whose modules pin versions that cannot share one workspace.
-WORKSPACE=true
+WORKSPACE=false
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
