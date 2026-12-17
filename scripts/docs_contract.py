@@ -10,7 +10,7 @@ import argparse
 import re
 
 
-EXCLUDED_PARTS = {"testdata", ".golib-tooling", ".verification"}
+EXCLUDED_PARTS = {"testdata"}
 REFERENCE_DEFINITION = re.compile(
     r"^\s{0,3}\[([^]]+)\]:\s*(?:<([^>]+)>|(\S+))", re.MULTILINE
 )
