@@ -58,14 +58,14 @@
       "url": "https://github.com/bowtie-json-schema/bowtie",
       "version": "2026.6.1",
       "generated_at": "2026-07-20",
-      "sha256": "41d61f443eb32b842ac3cee41b6ff30208c3635a4fc1ff5125dee7b2d2a73691",
+      "sha256": "b03daabe2d30365095e994cc29178f912dd31dea74aee85161cf3a798b347545",
       "digest_scope": "local checksum manifest for the retained reports",
       "license": "MIT",
       "use": "independent protocol and per-dialect interoperability evidence",
       "evidence": [
         {
           "path": "bowtie/reports/SHA256SUMS",
-          "sha256": "41d61f443eb32b842ac3cee41b6ff30208c3635a4fc1ff5125dee7b2d2a73691"
+          "sha256": "b03daabe2d30365095e994cc29178f912dd31dea74aee85161cf3a798b347545"
         }
       ]
     }

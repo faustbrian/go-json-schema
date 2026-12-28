@@ -5,6 +5,8 @@ Changelog structure and semantic versioning after v1.
 
 ## Unreleased
 
+## 3.0.0 - 2026-12-28
+
 ### Breaking
 
 - Use `github.com/faustbrian/go-json-schema/v3` and pass a regex engine first to `NewCompiler`.
@@ -12,6 +14,9 @@ Changelog structure and semantic versioning after v1.
   semantics. `jsonschema.GoRegexp()` uses Go syntax with four-digit Unicode
   escapes for reviewed schemas and does not link regexp2. See the
   [migration guide](docs/versioning.md#migrating-to-v3).
+- `LimitError` now aliases the shared budget type. Typed error checks still
+  work, but reflection reports a different package path. Use
+  `errors.As` with `*jsonschema.LimitError` instead of checking that path.
 
 ### Changed
 
