@@ -153,7 +153,7 @@ func TestCompilerBudgetsIncludeTheirExactLimit(t *testing.T) {
 	limits := DefaultLimits()
 	limits.MaxRegexBytes = 1
 	limits.MaxRegexCount = 1
-	compiler := &schemaCompiler{limits: limits}
+	compiler := &schemaCompiler{patterns: ecmaPatterns(), limits: limits}
 	if _, err := compiler.compilePattern("x"); err != nil {
 		t.Fatalf("pattern at limits: %v", err)
 	}
@@ -168,8 +168,9 @@ func TestCompilerBudgetsIncludeTheirExactLimit(t *testing.T) {
 	branchLimits := DefaultLimits()
 	branchLimits.MaxCombinatorBranches = 1
 	compiler = newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), child, Draft202012, branchLimits, nil,
-		0, false, false, standardFormats(), nil,
+		0, false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	value := &jsonValue{kind: kindArray, array: []*jsonValue{child}}
 	if _, err := compileSchemaArray(value, compiler, false); err != nil {
@@ -386,8 +387,9 @@ func TestVocabularyPolicyFallsBackWhenResourceRootIsUnavailable(t *testing.T) {
 
 	root := &jsonValue{kind: kindObject, object: map[string]*jsonValue{}}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil, 0,
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	resourceIdentifier := compiler.resourceFor[root]
 	delete(compiler.resources, resourceIdentifier)
@@ -450,8 +452,9 @@ func TestCustomKeywordCompilationSkipsAbsentRegistrations(t *testing.T) {
 	absentCalled := false
 	presentCalled := false
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil, 0,
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	compiler.vocabularyPolicies[compiler.resourceFor[root]] = vocabularyPolicy{
 		applicator: true,
@@ -494,8 +497,9 @@ func TestReferenceResolutionRejectsEachArrayIndexSyntax(t *testing.T) {
 		t.Fatal(err)
 	}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil, 0,
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	for _, reference := range []string{"#/$defs/list/", "#/$defs/list/00"} {
 		if _, err := compiler.resolveReference(root, reference); !errors.Is(err, ErrInvalidSchema) {
@@ -524,8 +528,9 @@ func TestDynamicAnchorCompilationContinuesToMatchingAnchor(t *testing.T) {
 
 	invalid := &jsonValue{kind: kindNumber, number: "1"}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), invalid, Draft202012, DefaultLimits(), nil, 0,
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	compiler.dynamicAnchors = map[string]*jsonValue{
 		"#a": {kind: kindBoolean, boolean: true},
@@ -543,8 +548,9 @@ func TestCombinatorBudgetAccumulatesAcrossSchemaArrays(t *testing.T) {
 	limits := DefaultLimits()
 	limits.MaxCombinatorBranches = 2
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), child, Draft202012, limits, nil, 0,
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	if _, err := compileSchemaArray(
 		&jsonValue{kind: kindArray, array: []*jsonValue{child}}, compiler, false,
@@ -609,7 +615,7 @@ func TestEvaluationStopsAtAvailablePrefixItems(t *testing.T) {
 func TestEvaluatedPropertiesDistinguishConfiguredAndPatternMatches(t *testing.T) {
 	t.Parallel()
 
-	pattern, err := compilePattern("^pattern$")
+	pattern, err := ecmaPatterns().compile("^pattern$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -706,8 +712,9 @@ func compileWithVocabularyPolicy(
 		t.Fatal(err)
 	}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, dialect, DefaultLimits(), nil, len(schema),
-		false, false, standardFormats(), nil,
+		false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	compiler.vocabularyPolicies[compiler.resourceFor[root]] = policy
 	_, err = compiler.compile(root)

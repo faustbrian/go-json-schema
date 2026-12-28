@@ -7,7 +7,7 @@ Install the module using the version selected by your application's dependency
 policy:
 
 ```sh
-go get github.com/faustbrian/go-json-schema/v2@v2
+go get github.com/faustbrian/go-json-schema/v3@v3
 ```
 
 Compile once and validate many times. This exact program is compiled and run
@@ -21,11 +21,13 @@ import (
 	"context"
 	"fmt"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func main() {
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft202012),
 	)
 	if err != nil {

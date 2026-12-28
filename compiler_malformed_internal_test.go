@@ -95,9 +95,10 @@ func TestKeywordCompilerRejectsMalformedSchemasWithoutMetaSchema(t *testing.T) {
 
 func compilerWithoutMetaSchema(dialect Dialect) *Compiler {
 	return &Compiler{
+		patterns:     ecmaPatterns(),
 		dialect:      dialect,
 		limits:       DefaultLimits(),
-		formats:      standardFormats(),
+		formats:      builtinFormats(ecmaPatterns()),
 		vocabularies: make(map[string]registeredVocabulary),
 	}
 }
@@ -208,9 +209,10 @@ func TestSchemaPlanCompilationPropagatesVocabularyPolicyFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil,
 		len(`{"$schema":"https://example.test/missing"}`), false, false,
-		standardFormats(), nil,
+		builtinFormats(ecmaPatterns()), nil,
 	)
 	if _, err := compiler.compile(root); !errors.Is(err, ErrResourceUnavailable) {
 		t.Fatalf("got %v, want ErrResourceUnavailable", err)

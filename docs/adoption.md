@@ -18,7 +18,9 @@ loader, err := jsonschema.NewMapLoader(embeddedSchemas)
 if err != nil {
     return err
 }
+// Import "github.com/faustbrian/go-json-schema/v3/ecma".
 compiler, err := jsonschema.NewCompiler(
+    ecma.Engine(),
     jsonschema.WithDialect(jsonschema.Draft202012),
     jsonschema.WithLimits(limits),
     jsonschema.WithResourceLoader(loader),

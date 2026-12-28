@@ -4,7 +4,8 @@ import (
 	"context"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestOfficialFormatAnnotationFixtures(t *testing.T) {
@@ -53,6 +54,7 @@ func TestStandardFormatsDoNotLeakAcrossDialects(t *testing.T) {
 			t.Parallel()
 
 			compiler, err := jsonschema.NewCompiler(
+				ecma.Engine(),
 				jsonschema.WithDialect(test.dialect),
 				jsonschema.WithFormatAssertion(),
 			)
@@ -111,6 +113,7 @@ func TestCustomFormatsCanExtendHistoricalDialects(t *testing.T) {
 			t.Parallel()
 
 			compiler, err := jsonschema.NewCompiler(
+				ecma.Engine(),
 				jsonschema.WithDialect(jsonschema.Draft3),
 				jsonschema.WithFormatAssertion(),
 				jsonschema.WithFormat(test.format, test.checker),

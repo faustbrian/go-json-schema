@@ -166,10 +166,10 @@ def write_snippets(root: Path, output: Path, blocks: list[tuple[Path, str]]) -> 
     if not blocks:
         raise ValueError("public documentation contains no Go examples")
 
-    module = "github.com/faustbrian/go-json-schema/v2"
+    module = "github.com/faustbrian/go-json-schema/v3"
     (output / "go.mod").write_text(
         "module documentation-snippets\n\ngo 1.27.0\n\n"
-        f"require {module} v2.0.0\n\nreplace {module} => {root}\n",
+        f"require {module} v3.0.0\n\nreplace {module} => {root}\n",
         encoding="utf-8",
     )
     fragments: list[tuple[Path, str]] = []
@@ -196,7 +196,8 @@ import (
     "errors"
     "os"
 
-    jsonschema "github.com/faustbrian/go-json-schema/v2"
+    jsonschema "github.com/faustbrian/go-json-schema/v3"
+    "github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 var (
@@ -207,7 +208,7 @@ var (
     embeddedSchemas = map[string][]byte{
         "https://schemas.example.test/address": addressSchema,
     }
-    compiler, _ = jsonschema.NewCompiler()
+    compiler, _ = jsonschema.NewCompiler(ecma.Engine())
     schema, _ = compiler.Compile(context.Background(), []byte(`{"type":"string"}`))
     loader, _ = jsonschema.NewMapLoader(embeddedSchemas)
     encoded []byte

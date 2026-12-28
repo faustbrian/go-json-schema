@@ -3,6 +3,10 @@
 [Documentation map](index.md) · [Repository README](../README.md)
 [Next: API guide](api.md)
 
+The regular-expression decision describes the `ecma.Engine()` conformance
+profile. The [Go grammar](dialects.md#regular-expression-migration) is an
+explicit alternative for controlled inputs, not an ECMA-262 implementation.
+
 This register records observable choices where a supported JSON Schema
 dialect, vocabulary, output specification, referenced standard, or official
 conformance corpus permits or appears to permit more than one implementation.

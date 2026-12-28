@@ -24,6 +24,9 @@ Go project maintenance and BSD license model.
 
 ## `github.com/dlclark/regexp2/v2`
 
+Only the `ecma` package imports this engine. It remains a module requirement,
+but a program using only the root package does not compile or link it.
+
 - Purpose: execute schema patterns with ECMAScript lookaround,
   backreferences, character classes, and Unicode behavior unavailable in
   Go's RE2 engine.

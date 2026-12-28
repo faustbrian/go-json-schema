@@ -187,7 +187,7 @@
       "rule_id": "context/no-background",
       "path": "metaschema.go",
       "message_key": "nobackground",
-      "source_fingerprint": "9ed175b9ebeff039c216d61006dc624e137447f05da18441a32dea0597d4afcb",
+      "source_fingerprint": "4b6d50f47adfe9848e1545e624515f1d7932458f6e85779421f1894dc1e6bbe1",
       "count": 1
     },
     {

@@ -6,7 +6,9 @@
 ## Assert standard formats
 
 ```go
+// Import "github.com/faustbrian/go-json-schema/v3/ecma".
 compiler, err := jsonschema.NewCompiler(
+    ecma.Engine(),
     jsonschema.WithDialect(jsonschema.Draft202012),
     jsonschema.WithFormatAssertion(),
 )

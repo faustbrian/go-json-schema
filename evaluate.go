@@ -35,7 +35,7 @@ type schemaPlan struct {
 	multipleOf            string
 	minLength             *string
 	maxLength             *string
-	pattern               *ecmaPattern
+	pattern               matcher
 	format                FormatChecker
 	contentEncoding       string
 	contentMediaType      string
@@ -85,7 +85,7 @@ type numberBound struct {
 
 type patternPropertyPlan struct {
 	name    string
-	pattern *ecmaPattern
+	pattern matcher
 	schema  *schemaPlan
 }
 
@@ -106,6 +106,7 @@ type Result struct {
 }
 
 type schemaCompiler struct {
+	patterns           patternCompiler
 	ctx                context.Context
 	dialect            Dialect
 	limits             Limits
@@ -142,6 +143,7 @@ type vocabularyPolicy struct {
 }
 
 func newSchemaCompiler(
+	patterns patternCompiler,
 	ctx context.Context,
 	root *jsonValue,
 	dialect Dialect,
@@ -154,6 +156,7 @@ func newSchemaCompiler(
 	vocabularies map[string]registeredVocabulary,
 ) *schemaCompiler {
 	compiler := &schemaCompiler{
+		patterns:           patterns,
 		ctx:                ctx,
 		dialect:            dialect,
 		limits:             limits,
@@ -716,7 +719,7 @@ func compileDependentRequired(value *jsonValue, allowString bool) (map[string][]
 	return result, nil
 }
 
-func (compiler *schemaCompiler) compilePattern(pattern string) (*ecmaPattern, error) {
+func (compiler *schemaCompiler) compilePattern(pattern string) (matcher, error) {
 	if len(pattern) > compiler.limits.MaxRegexBytes {
 		return nil, &LimitError{
 			Resource: "regular expression bytes",
@@ -730,7 +733,7 @@ func (compiler *schemaCompiler) compilePattern(pattern string) (*ecmaPattern, er
 			Limit:    compiler.limits.MaxRegexCount,
 		}
 	}
-	return compilePatternWithLimits(pattern, compiler.limits)
+	return compiler.patterns.compile(pattern, compiler.limits)
 }
 
 func isASCIIAlpha(value byte) bool {
@@ -2061,7 +2064,7 @@ func (
 			return false, nil
 		}
 		if plan.pattern != nil {
-			matched, err := plan.pattern.matchString(instance.text)
+			matched, err := plan.pattern(instance.text)
 			if err != nil {
 				return false, err
 			}
@@ -2196,7 +2199,7 @@ func (
 			}
 			matchedPattern := false
 			for _, pattern := range plan.patternProperties {
-				matched, err := pattern.pattern.matchString(name)
+				matched, err := pattern.pattern(name)
 				if err != nil {
 					return false, err
 				}
@@ -2584,7 +2587,7 @@ func (
 	}
 	for name := range instance.object {
 		for _, pattern := range plan.patternProperties {
-			patternMatched, err := pattern.pattern.matchString(name)
+			patternMatched, err := pattern.pattern(name)
 			if err != nil {
 				return nil, err
 			}

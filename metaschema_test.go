@@ -7,7 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestOfficialMetaSchemasCompileAgainstTheirDialect(t *testing.T) {
@@ -38,6 +39,7 @@ func TestOfficialMetaSchemasCompileAgainstTheirDialect(t *testing.T) {
 					t.Fatal(err)
 				}
 				compiler, err := jsonschema.NewCompiler(
+					ecma.Engine(),
 					jsonschema.WithDialect(dialect),
 					jsonschema.WithResourceLoader(officialRemoteLoader()),
 				)

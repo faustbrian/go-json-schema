@@ -499,7 +499,7 @@ func (plan *schemaPlan) verboseKeywordChildren(
 		children := make([]OutputUnit, 0)
 		for _, name := range sortedStringKeys(instance.object) {
 			for _, pattern := range plan.patternProperties {
-				matched, err := pattern.pattern.matchString(name)
+				matched, err := pattern.pattern(name)
 				if err != nil {
 					return nil, err
 				}
@@ -748,7 +748,7 @@ func (plan *schemaPlan) propertyIsConfigured(name string) (bool, error) {
 		return true, nil
 	}
 	for _, pattern := range plan.patternProperties {
-		matched, err := pattern.pattern.matchString(name)
+		matched, err := pattern.pattern(name)
 		if err != nil {
 			return false, err
 		}
@@ -1226,7 +1226,7 @@ func (plan *schemaPlan) collectObjectAnnotations(
 			annotations = append(annotations, child...)
 		}
 		for _, pattern := range plan.patternProperties {
-			patternMatched, err := pattern.pattern.matchString(name)
+			patternMatched, err := pattern.pattern(name)
 			if err != nil {
 				return nil, err
 			}
@@ -1645,7 +1645,7 @@ func (plan *schemaPlan) collectOutput(
 			))
 		}
 		if plan.pattern != nil {
-			matched, err := plan.pattern.matchString(instance.text)
+			matched, err := plan.pattern(instance.text)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -1744,7 +1744,7 @@ func (plan *schemaPlan) collectOutput(
 			_, configured := plan.properties[name]
 			matchedPattern := false
 			for _, pattern := range plan.patternProperties {
-				matched, err := pattern.pattern.matchString(name)
+				matched, err := pattern.pattern(name)
 				if err != nil {
 					return nil, nil, err
 				}

@@ -9,7 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 type upstreamFormatReview struct {
@@ -102,6 +103,7 @@ func TestReviewedOfficialFormatVectors(t *testing.T) {
 					t.Fatalf("unreviewed dialect %q", dialectName)
 				}
 				compiler, err := jsonschema.NewCompiler(
+					ecma.Engine(),
 					jsonschema.WithDialect(dialect),
 					jsonschema.WithFormatAssertion(),
 				)
@@ -302,9 +304,10 @@ func TestReviewedOfficialConformanceVectors(t *testing.T) {
 				t.Fatalf("unreviewed or unsupported dialect %q", dialectName)
 			}
 			t.Run(fmt.Sprintf("%s/%s/%s", group.Commit, dialectName, group.Behavior), func(t *testing.T) {
-				compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+				compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 				if group.FormatAssertion {
 					compiler, err = jsonschema.NewCompiler(
+						ecma.Engine(),
 						jsonschema.WithDialect(dialect),
 						jsonschema.WithFormatAssertion(),
 					)
@@ -446,6 +449,7 @@ func TestReviewedOfficialURITemplatePercentEncodingVectors(t *testing.T) {
 		dialectName := dialectName
 		t.Run(dialectName, func(t *testing.T) {
 			compiler, err := jsonschema.NewCompiler(
+				ecma.Engine(),
 				jsonschema.WithDialect(dialects[dialectName]),
 				jsonschema.WithFormatAssertion(),
 			)

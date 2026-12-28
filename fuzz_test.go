@@ -11,7 +11,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 // FuzzCompileAndValidate exercises hostile schema/instance bytes across every
@@ -45,6 +46,7 @@ func FuzzCompileAndValidate(f *testing.F) {
 			jsonschema.Draft202012,
 		}
 		compiler, err := jsonschema.NewCompiler(
+			ecma.Engine(),
 			jsonschema.WithDialect(dialects[int(dialectIndex)%len(dialects)]),
 		)
 		if err != nil {
@@ -89,7 +91,7 @@ func FuzzValidationOutput(f *testing.F) {
 	f.Add(`{"properties":{"name":{"type":"string"}},"required":["name"]}`, `{"name":1}`)
 	f.Add(`{"prefixItems":[{"type":"integer"}],"items":false}`, `[1,2]`)
 	f.Fuzz(func(t *testing.T, schemaJSON string, instanceJSON string) {
-		compiler, err := jsonschema.NewCompiler()
+		compiler, err := jsonschema.NewCompiler(ecma.Engine())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -121,7 +123,7 @@ func FuzzRawAndValueValidationAgree(f *testing.F) {
 	} {
 		f.Add(seed)
 	}
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		f.Fatal(err)
 	}
@@ -237,7 +239,7 @@ func FuzzReferenceResolution(f *testing.F) {
 		if err != nil {
 			return
 		}
-		compiler, err := jsonschema.NewCompiler()
+		compiler, err := jsonschema.NewCompiler(ecma.Engine())
 		if err != nil {
 			t.Fatal(err)
 		}

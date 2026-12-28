@@ -7,13 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestReferenceFailuresRedactEveryURIComponent(t *testing.T) {
 	for _, suffix := range []string{"#missing-anchor", "#/missing", "#/array/01", "#/array/9", "#/scalar/child", "#fragment-marker%"} {
 		t.Run(suffix, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) {
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) {
 				return []byte(`{"array":[true],"scalar":1}`), nil
 			})))
 			if err != nil {
@@ -32,7 +33,7 @@ func TestReferenceFailuresRedactEveryURIComponent(t *testing.T) {
 			}
 		})
 	}
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return []byte(`{`), nil })))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return []byte(`{`), nil })))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +49,7 @@ func TestReferenceFailuresRedactEveryURIComponent(t *testing.T) {
 }
 
 func TestExplicitNullAnnotationsRemainPresentOnWire(t *testing.T) {
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +123,7 @@ func TestRequiredAssertionVocabularyRejectsUnsupportedFormats(t *testing.T) {
 	for _, required := range []bool{false, true} {
 		meta, _ := json.Marshal(map[string]any{"$schema": string(jsonschema.Draft202012), "$vocabulary": map[string]bool{"https://json-schema.org/draft/2020-12/vocab/core": true, "https://json-schema.org/draft/2020-12/vocab/applicator": true, "https://json-schema.org/draft/2020-12/vocab/format-assertion": required}})
 		for _, format := range []string{"unknown-format", "email", "registered-format"} {
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return meta, nil })), jsonschema.WithFormat("registered-format", jsonschema.FormatFunc(func(context.Context, string) (bool, error) { return false, nil })))
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return meta, nil })), jsonschema.WithFormat("registered-format", jsonschema.FormatFunc(func(context.Context, string) (bool, error) { return false, nil })))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -142,7 +143,7 @@ func TestRequiredAssertionVocabularyRejectsUnsupportedFormats(t *testing.T) {
 			}
 		}
 	}
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithFormatAssertion())
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithFormatAssertion())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +155,7 @@ func TestRequiredAssertionVocabularyRejectsUnsupportedFormats(t *testing.T) {
 func TestIdentifierFailuresRedactURIComponents(t *testing.T) {
 	// #nosec G101 -- Synthetic user-info tests URI redaction; it is never an authentication credential.
 	identifier := "https://user-marker:password-marker@example.test/schema?query-marker=hidden#fragment-marker"
-	_, err := jsonschema.NewCompiler(jsonschema.WithDialect(jsonschema.Dialect(identifier)))
+	_, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(jsonschema.Dialect(identifier)))
 	if !errors.Is(err, jsonschema.ErrUnsupportedDialect) {
 		t.Fatal("expected unsupported dialect")
 	}
@@ -167,7 +168,7 @@ func TestIdentifierFailuresRedactURIComponents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return meta, nil })))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) { return meta, nil })))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +185,7 @@ func TestIdentifierFailuresRedactURIComponents(t *testing.T) {
 
 func TestCustomNullAnnotationDiffersFromAbsentAnnotation(t *testing.T) {
 	for _, annotation := range []json.RawMessage{nil, json.RawMessage(`null`)} {
-		compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(jsonschema.Draft7), jsonschema.WithVocabulary("https://example.test/vocab", map[string]jsonschema.KeywordCompiler{
+		compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(jsonschema.Draft7), jsonschema.WithVocabulary("https://example.test/vocab", map[string]jsonschema.KeywordCompiler{
 			"customNull": jsonschema.KeywordCompilerFunc(func(context.Context, jsonschema.Dialect, jsonschema.Value) (jsonschema.KeywordEvaluator, error) {
 				return jsonschema.KeywordEvaluatorFunc(func(context.Context, jsonschema.Value) (jsonschema.KeywordResult, error) {
 					return jsonschema.KeywordResult{Valid: true, Annotation: annotation}, nil
@@ -222,7 +223,7 @@ func TestVocabularyRegistrationRedactsURIComponents(t *testing.T) {
 		{jsonschema.WithVocabulary(identifier+"#fragment-marker", nil)},
 		{jsonschema.WithVocabulary(identifier, nil), jsonschema.WithVocabulary(identifier, nil)},
 	} {
-		_, err := jsonschema.NewCompiler(options...)
+		_, err := jsonschema.NewCompiler(ecma.Engine(), options...)
 		if !errors.Is(err, jsonschema.ErrInvalidSchema) {
 			t.Fatal("expected invalid vocabulary registration")
 		}

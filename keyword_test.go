@@ -7,7 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestRegisteredVocabularyCompilesAndEvaluatesCustomKeyword(t *testing.T) {
@@ -33,6 +34,7 @@ func TestRegisteredVocabularyCompilesAndEvaluatesCustomKeyword(t *testing.T) {
 		t.Fatal(err)
 	}
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithResourceLoader(loader),
 		jsonschema.WithVocabulary(vocabulary, map[string]jsonschema.KeywordCompiler{
 			"even": jsonschema.KeywordCompilerFunc(
@@ -117,6 +119,7 @@ func TestCustomKeywordCallsAreBounded(t *testing.T) {
 	// Custom keywords are active without vocabulary declarations in historical
 	// drafts, which have no vocabulary negotiation mechanism.
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft7),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithVocabulary(
@@ -197,6 +200,7 @@ func TestCompoundResourcesUseTheirOwnVocabulary(t *testing.T) {
 	newCompiler := func(t *testing.T) *jsonschema.Compiler {
 		t.Helper()
 		compiler, err := jsonschema.NewCompiler(
+			ecma.Engine(),
 			jsonschema.WithResourceLoader(loader),
 			jsonschema.WithVocabulary(
 				vocabulary,

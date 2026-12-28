@@ -5,13 +5,14 @@ import (
 	"errors"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestCompilerAndMetaSchemaBoundariesAreExact(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := NewCompiler()
+	compiler, err := NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,19 +124,5 @@ func TestValueEncodingAndBufferLimitsAreExact(t *testing.T) {
 		if !errors.As(err, &limitError) || limitError.Limit != 3 {
 			t.Fatalf("unexpected buffer limit error: %#v", err)
 		}
-	}
-}
-
-func TestRegexDeadlineUsesMilliseconds(t *testing.T) {
-	t.Parallel()
-
-	limits := DefaultLimits()
-	limits.MaxRegexMatchMilliseconds = 7
-	pattern, err := compilePatternWithLimits("x", limits)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if pattern.compiled.MatchTimeout != 7*time.Millisecond {
-		t.Fatalf("got %s, want 7ms", pattern.compiled.MatchTimeout)
 	}
 }

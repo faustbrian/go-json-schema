@@ -6,7 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestCompileRejectsInvalidAndAmbiguousJSON(t *testing.T) {
@@ -23,7 +24,7 @@ func TestCompileRejectsInvalidAndAmbiguousJSON(t *testing.T) {
 		{name: "invalid UTF-8", raw: []byte{'"', 0xff, '"'}},
 	}
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,7 @@ func TestCompileValidatesSchemaAgainstSelectedMetaSchema(t *testing.T) {
 		dialect := dialect
 		t.Run(string(dialect), func(t *testing.T) {
 			t.Parallel()
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -82,7 +83,7 @@ func TestCompileResolvesBundledOfficialMetaSchemaResources(t *testing.T) {
 		t.Run(string(dialect), func(t *testing.T) {
 			t.Parallel()
 
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -108,7 +109,7 @@ func TestCompileEnforcesInputLimits(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxInputBytes = 1
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,6 +124,7 @@ func TestValidateUsesExactNumberSemantics(t *testing.T) {
 	t.Parallel()
 
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft202012),
 	)
 	if err != nil {
@@ -173,7 +175,7 @@ func TestBooleanSchemaAvailabilityIsDialectSpecific(t *testing.T) {
 		jsonschema.Draft3,
 		jsonschema.Draft4,
 	} {
-		compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+		compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -189,7 +191,7 @@ func TestBooleanSchemaAvailabilityIsDialectSpecific(t *testing.T) {
 		jsonschema.Draft201909,
 		jsonschema.Draft202012,
 	} {
-		compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+		compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -210,7 +212,7 @@ func TestBooleanSchemaAvailabilityIsDialectSpecific(t *testing.T) {
 func TestModernNumericBoundsRemainIndependent(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +249,7 @@ func TestModernNumericBoundsRemainIndependent(t *testing.T) {
 func TestMultipleOfHandlesLargeExponentsWithoutExpansion(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -288,7 +290,7 @@ func TestValidateReturnsTypedEvaluationLimitErrors(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxUniqueComparisons = 1
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -318,7 +320,7 @@ func TestValidateUniqueItemsUsesLinearDistinctItemWork(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxUniqueComparisons = 100
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -343,7 +345,7 @@ func TestValidateBoundsTotalEvaluationOperations(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxEvaluationOps = 1
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -394,7 +396,7 @@ func TestCompilerBoundsSchemaStructureAndRegexWork(t *testing.T) {
 			t.Parallel()
 			limits := jsonschema.DefaultLimits()
 			test.limits(&limits)
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -411,7 +413,7 @@ func TestValidationBoundsReferenceDepthAndOutputUnits(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxReferenceDepth = 4
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -426,7 +428,7 @@ func TestValidationBoundsReferenceDepthAndOutputUnits(t *testing.T) {
 
 	limits = jsonschema.DefaultLimits()
 	limits.MaxOutputUnits = 1
-	compiler, err = jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err = jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -451,7 +453,7 @@ func TestCompilerLoadsOnlyExplicitSchemaResources(t *testing.T) {
 	t.Parallel()
 
 	const identifier = "https://schemas.example.test/integer"
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(
 		jsonschema.ResourceLoaderFunc(func(ctx context.Context, requested string) ([]byte, error) {
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -484,7 +486,7 @@ func TestCompilerLoadsOnlyExplicitSchemaResources(t *testing.T) {
 func TestCompileClassifiesUnavailableSchemaResources(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -501,7 +503,7 @@ func TestCompilerRejectsTypedNilResourceLoader(t *testing.T) {
 	t.Parallel()
 
 	var loader jsonschema.ResourceLoaderFunc
-	_, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(loader))
+	_, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(loader))
 	if !errors.Is(err, jsonschema.ErrResourceUnavailable) {
 		t.Fatalf("got %v, want ErrResourceUnavailable", err)
 	}
@@ -510,7 +512,7 @@ func TestCompilerRejectsTypedNilResourceLoader(t *testing.T) {
 func TestContentKeywordsAreAnnotationsByDefault(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(jsonschema.Draft7))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(jsonschema.Draft7))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -559,6 +561,7 @@ func TestContentAssertionIsLimitedToDraft7(t *testing.T) {
 				t.Parallel()
 
 				compiler, err := jsonschema.NewCompiler(
+					ecma.Engine(),
 					jsonschema.WithDialect(dialect),
 					jsonschema.WithContentAssertion(),
 				)
@@ -593,6 +596,7 @@ func TestCompilerBoundsLoadedSchemaResources(t *testing.T) {
 	limits := jsonschema.DefaultLimits()
 	limits.MaxSchemaResources = 1
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(
 			func(context.Context, string) ([]byte, error) {
@@ -616,7 +620,7 @@ func TestCompileRejectsUnknownRequiredVocabulary(t *testing.T) {
 	t.Parallel()
 
 	const metaSchema = "https://schemas.example.test/custom-meta"
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(
 		jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) {
 			return []byte(`{
 				"$id":"` + metaSchema + `",
@@ -639,7 +643,7 @@ func TestCompileRejectsUnknownRequiredVocabulary(t *testing.T) {
 func TestFormatAssertionIsExplicitAndCompilerOwned(t *testing.T) {
 	t.Parallel()
 
-	annotationCompiler, err := jsonschema.NewCompiler()
+	annotationCompiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -662,6 +666,7 @@ func TestFormatAssertionIsExplicitAndCompilerOwned(t *testing.T) {
 	}
 
 	assertionCompiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithFormatAssertion(),
 		jsonschema.WithFormat("project-code", jsonschema.FormatFunc(
 			func(ctx context.Context, value string) (bool, error) {
@@ -701,6 +706,7 @@ func TestFormatChecksAreBoundedAndPreserveErrors(t *testing.T) {
 	limits.MaxFormatChecks = 1
 	checkerError := errors.New("format checker failed")
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithFormatAssertion(),
 		jsonschema.WithFormat("failing", jsonschema.FormatFunc(
@@ -725,6 +731,7 @@ func TestFormatChecksAreBoundedAndPreserveErrors(t *testing.T) {
 	}
 
 	compiler, err = jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithFormatAssertion(),
 	)
@@ -818,7 +825,7 @@ func TestExtensionCallbackErrorsAreRedactedAndPreserved(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler(test.options...)
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), test.options...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -841,7 +848,7 @@ func TestCompilerRejectsTypedNilFormatChecker(t *testing.T) {
 	t.Parallel()
 
 	var checker jsonschema.FormatFunc
-	_, err := jsonschema.NewCompiler(jsonschema.WithFormat("nil", checker))
+	_, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithFormat("nil", checker))
 	if !errors.Is(err, jsonschema.ErrInvalidSchema) {
 		t.Fatalf("got %v, want ErrInvalidSchema", err)
 	}
@@ -859,6 +866,7 @@ func TestCustomCallbackPanicsAreContainedAndRedacted(t *testing.T) {
 		panic(panicValue)
 	})
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft7),
 		jsonschema.WithVocabulary(
 			"https://vocab.example.test/panic",
@@ -891,6 +899,7 @@ func TestCustomCallbackPanicsAreContainedAndRedacted(t *testing.T) {
 		}), nil
 	})
 	compiler, err = jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft7),
 		jsonschema.WithVocabulary(
 			"https://vocab.example.test/panic",
@@ -946,6 +955,7 @@ func TestCustomCallbackPanicsAreContainedAndRedacted(t *testing.T) {
 	}
 
 	compiler, err = jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithFormatAssertion(),
 		jsonschema.WithFormat("panic", jsonschema.FormatFunc(func(
 			context.Context,

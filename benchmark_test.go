@@ -6,7 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 var benchmarkSchema = []byte(`{
@@ -24,7 +25,7 @@ var benchmarkInstance = []byte(`{"id":42,"tags":["one","two","three"]}`)
 // BenchmarkCompile measures one fixed object-schema compilation while reusing
 // a prepared compiler; constructor/meta-schema preparation is outside the loop.
 func BenchmarkCompile(b *testing.B) {
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -86,7 +87,7 @@ func BenchmarkValidateUniqueItemsScaling(b *testing.B) {
 
 func compileBenchmarkSchema(tb testing.TB, raw []byte) *jsonschema.Schema {
 	tb.Helper()
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		tb.Fatal(err)
 	}

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/faustbrian/go-json-schema/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/faustbrian/go-json-schema/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-adoption_and_API-blue)](docs/index.md)
-[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-json-schema/v2.svg)](https://pkg.go.dev/github.com/faustbrian/go-json-schema/v2)
+[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-json-schema/v3.svg)](https://pkg.go.dev/github.com/faustbrian/go-json-schema/v3)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-json-schema?sort=semver)](https://github.com/faustbrian/go-json-schema/releases)
 [![Go](https://img.shields.io/badge/go-1.27.0-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -17,19 +17,15 @@ and optional fixture files with zero skips and zero failures. See
 [conformance](docs/conformance.md) for the supported surface and evidence
 policy.
 
-The module is active and has a stable v2 API. The minimum supported and tested
+The module is active and has a stable v3 API. The minimum supported and tested
 toolchain is Go 1.27.0.
 
 ## Adoption entry points
 
-The root module is `github.com/faustbrian/go-json-schema/v2` (stable).
-It requires Go 1.27.0 and uses the stable `/v2` module identity.
-To receive the diagnostic, annotation and required-format fixes, select
-`github.com/faustbrian/go-json-schema/v2@v2.0.1` after that patch is published.
-Require the public tag to resolve before adoption; a dated changelog alone
-is not publication evidence.
-Install only the modules your application imports; nested module status and
-migration boundaries remain documented separately.
+The root module is `github.com/faustbrian/go-json-schema/v3` (stable).
+Every compiler needs a regex engine. Use `ecma.Engine()` to retain v2 behavior.
+Use `jsonschema.GoRegexp()` only for schemas reviewed for Go regular expressions.
+See the [migration guide](docs/versioning.md#migrating-to-v3) before switching.
 
 Start with the [documentation map](docs/index.md) for package selection,
 examples, operational constraints, and contributor references.
@@ -37,7 +33,7 @@ examples, operational constraints, and contributor references.
 ## Installation
 
 ```sh
-go get github.com/faustbrian/go-json-schema/v2@v2
+go get github.com/faustbrian/go-json-schema/v3@v3
 ```
 
 ## Quick start
@@ -49,11 +45,13 @@ import (
 	"context"
 	"fmt"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func main() {
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft202012),
 	)
 	if err != nil {
@@ -124,7 +122,8 @@ through `WithVocabulary` for explicit extension seams. The
 
 | Path | Kind | Use |
 | --- | --- | --- |
-| `github.com/faustbrian/go-json-schema/v2` | Public package | Compile and validate JSON Schema documents. |
+| `github.com/faustbrian/go-json-schema/v3` | Public package | Compile and validate JSON Schema documents. |
+| `github.com/faustbrian/go-json-schema/v3/ecma` | Public package | Select bounded ECMAScript matching. |
 | `cmd/bowtie-json-schema` | Command | Run the repository's Bowtie interoperability harness. |
 | `internal/cmd/conformance-manifest` | Internal harness | Regenerate repository-owned conformance evidence for maintainers. |
 | `benchmarks/comparison` | Internal nested module | Compare maintained peer implementations; it is not released independently. |

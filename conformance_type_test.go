@@ -7,7 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 type fixtureGroup struct {
@@ -84,7 +85,7 @@ func runOfficialFixtureWithOptions(
 	}
 
 	compilerOptions := append([]jsonschema.Option{jsonschema.WithDialect(dialect)}, options...)
-	compiler, err := jsonschema.NewCompiler(compilerOptions...)
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), compilerOptions...)
 	if err != nil {
 		t.Fatal(err)
 	}

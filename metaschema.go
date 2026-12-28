@@ -34,15 +34,15 @@ var officialMetaSchemaPaths = map[string]string{
 	"https://json-schema.org/draft/2020-12/meta/content":           "testdata/official/meta-schemas/draft2020-12/meta/content.json",
 }
 
-func compileOfficialMetaSchema(dialect Dialect) (*Schema, error) {
-	return compileOfficialMetaSchemaFrom(
+func (patterns patternCompiler) compileOfficialMetaSchema(dialect Dialect) (*Schema, error) {
+	return patterns.compileOfficialMetaSchemaFrom(
 		dialect,
 		officialMetaSchemas,
 		officialMetaSchemaPaths,
 	)
 }
 
-func compileOfficialMetaSchemaFrom(
+func (patterns patternCompiler) compileOfficialMetaSchemaFrom(
 	dialect Dialect,
 	filesystem fs.FS,
 	paths map[string]string,
@@ -57,10 +57,11 @@ func compileOfficialMetaSchemaFrom(
 		return nil, err
 	}
 	compiler := &Compiler{
-		dialect: dialect,
-		limits:  DefaultLimits(),
-		loader:  ResourceLoaderFunc(loadOfficialMetaSchema),
-		formats: standardFormats(),
+		patterns: patterns,
+		dialect:  dialect,
+		limits:   DefaultLimits(),
+		loader:   ResourceLoaderFunc(loadOfficialMetaSchema),
+		formats:  builtinFormats(patterns),
 	}
 	return compiler.Compile(context.Background(), raw)
 }

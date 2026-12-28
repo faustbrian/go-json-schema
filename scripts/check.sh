@@ -111,8 +111,15 @@ for module in "${modules[@]}"; do
         echo "== $module: apidiff against $API_BASE"
         path="$(cd "$module" && GOWORK=off go list -m)"
         export_file="$work/api-${module//\//_}.export"
-        (cd "$work/base/$module" && tool apidiff -m -w "$export_file" "$path")
+        base_path="$(cd "$work/base/$module" && GOWORK=off go list -m)"
+        (cd "$work/base/$module" && tool apidiff -m -w "$export_file" "$base_path")
         changes="$(cd "$module" && tool apidiff -m -incompatible "$export_file" "$path")"
+        # Compare both majors, including the planned breaks. Any additional
+        # incompatible change, or a stale migration contract, must fail.
+        if [[ "$base_path" == "github.com/faustbrian/go-json-schema/v2" && "$path" == "github.com/faustbrian/go-json-schema/v3" ]]; then
+          printf '%s\n' "$changes" | diff -u "$root/scripts/api-v2-to-v3.txt" -
+          continue
+        fi
         if [[ -n "$changes" ]]; then
           echo "$changes"
           echo "$module: incompatible API changes; title the pull request with \"!:\" for a planned major version" >&2

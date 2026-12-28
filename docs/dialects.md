@@ -31,6 +31,18 @@ both source and target official lanes plus application regressions.
 
 ## Regular-expression migration
 
+`ecma.Engine()` preserves v2 behavior and is the only profile covered by the
+official conformance results. `jsonschema.GoRegexp()` instead selects Go
+`regexp` syntax with four-digit `\uHHHH` escapes translated to Go code points.
+It rejects lookaround and backreferences and accepts some Go-only constructs.
+Character classes, Unicode properties and anchors can differ even when both
+engines compile a pattern. No pattern falls back to another engine.
+
+Both choices apply to `pattern`, `patternProperties` and built-in asserted
+`format: "regex"` checks. A custom format still takes precedence.
+
+### ECMAScript profile
+
 `pattern` and `patternProperties` use ECMAScript regular expressions in
 Unicode mode. The regexp2/v2 v2.8.2 update recognizes standard property
 expressions such as `\p{Script=Greek}`. A matching `patternProperties` entry

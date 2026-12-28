@@ -50,8 +50,8 @@ python3 scripts/docs_contract.py --root "${root}" --output "${snippet_dir}"
 )
 
 for document in README.md docs/quickstart.md; do
-	if ! grep -Fq 'go get github.com/faustbrian/go-json-schema/v2@v2' "${document}"; then
-		printf 'canonical v2 installation is missing from %s\n' "${document}" >&2
+	if ! grep -Fq 'go get github.com/faustbrian/go-json-schema/v3@v3' "${document}"; then
+		printf 'canonical v3 installation is missing from %s\n' "${document}" >&2
 		exit 1
 	fi
 done

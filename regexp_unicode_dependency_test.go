@@ -5,7 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestECMAScriptUnicodePropertyPatterns(t *testing.T) {
@@ -44,7 +45,7 @@ func TestECMAScriptUnicodePropertyPatterns(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler()
+			compiler, err := jsonschema.NewCompiler(ecma.Engine())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -67,7 +68,7 @@ func TestECMAScriptPatternRejectsNonstandardGrammar(t *testing.T) {
 
 	for _, pattern := range []string{`^*`, `(?=a)*`, `\p{Greek}`, `\p{GCB=RI}`} {
 		t.Run(pattern, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler()
+			compiler, err := jsonschema.NewCompiler(ecma.Engine())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -85,7 +86,7 @@ func TestECMAScriptPatternRejectsNonstandardGrammar(t *testing.T) {
 func TestAssertedRegexFormatUsesECMAScriptPropertyGrammar(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithFormatAssertion())
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithFormatAssertion())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +115,7 @@ func TestAssertedRegexFormatUsesECMAScriptPropertyGrammar(t *testing.T) {
 func TestECMAScriptBackreferenceSchemaRepeatedConcurrentUse(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}

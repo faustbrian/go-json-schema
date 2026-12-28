@@ -5,7 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestCompileRejectsMalformedResourceIdentifiers(t *testing.T) {
@@ -30,6 +31,7 @@ func TestCompileRejectsMalformedResourceIdentifiers(t *testing.T) {
 			t.Parallel()
 
 			compiler, err := jsonschema.NewCompiler(
+				ecma.Engine(),
 				jsonschema.WithDialect(testCase.dialect),
 			)
 			if err != nil {
@@ -49,7 +51,7 @@ func TestCompileRejectsMalformedResourceIdentifiers(t *testing.T) {
 func TestCompileRejectsUnnormalizableResourceIdentifier(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +67,7 @@ func TestCompileRejectsUnnormalizableResourceIdentifier(t *testing.T) {
 func TestCompileRejectsDuplicateResourceIdentifiers(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +86,7 @@ func TestCompileRejectsDuplicateResourceIdentifiers(t *testing.T) {
 func TestCompileResolvesEquivalentResourceIdentifiers(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +111,7 @@ func TestCompileResolvesEquivalentResourceIdentifiers(t *testing.T) {
 func TestCompileRejectsEquivalentDuplicateResourceIdentifiers(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,6 +138,7 @@ func TestCompileRejectsModernIdentifiersWithFragments(t *testing.T) {
 			t.Parallel()
 
 			compiler, err := jsonschema.NewCompiler(
+				ecma.Engine(),
 				jsonschema.WithDialect(dialect),
 			)
 			if err != nil {
@@ -183,7 +186,7 @@ func TestCompileRejectsDuplicateAnchors(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			compiler, err := jsonschema.NewCompiler()
+			compiler, err := jsonschema.NewCompiler(ecma.Engine())
 			if err != nil {
 				t.Fatal(err)
 			}

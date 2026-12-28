@@ -8,7 +8,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 type panickingFS struct{}
@@ -91,6 +92,7 @@ func TestLoaderPanicsAreContainedAndRedacted(t *testing.T) {
 		panic(panicValue)
 	})
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithResourceLoader(panickingLoader),
 	)
 	if err != nil {
@@ -138,6 +140,7 @@ func TestLoaderErrorsAreRedactedAndPreserved(t *testing.T) {
 	const secret = "sensitive loader error"
 	loaderError := errors.New(secret)
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithResourceLoader(jsonschema.ResourceLoaderFunc(func(
 			context.Context,
 			string,
@@ -225,7 +228,7 @@ func TestCompositeLoaderFallsThroughOnlyForMissingResources(t *testing.T) {
 func TestResolutionErrorsRedactURISecrets(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithResourceLoader(
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(
 		jsonschema.ResourceLoaderFunc(func(context.Context, string) ([]byte, error) {
 			return nil, fs.ErrNotExist
 		}),

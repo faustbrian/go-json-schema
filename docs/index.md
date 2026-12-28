@@ -15,7 +15,7 @@ root API; follow its own README and migration guidance before composing it.
 
 | Module | Status | Owner detail |
 | --- | --- | --- |
-| `github.com/faustbrian/go-json-schema/v2` | stable | [README](../README.md) |
+| `github.com/faustbrian/go-json-schema/v3` | stable | [README](../README.md) |
 | `github.com/faustbrian/go-json-schema/benchmarks/comparison` | internal; non-releasable | [README](../benchmarks/comparison/README.md) |
 
 ## Choose and adopt

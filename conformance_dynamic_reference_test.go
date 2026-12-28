@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
 )
 
 func TestOfficialDynamicReferenceFixtures(t *testing.T) {
