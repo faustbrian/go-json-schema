@@ -12,6 +12,8 @@ import (
 	"unicode/utf8"
 
 	"golang.org/x/net/idna"
+
+	"github.com/faustbrian/go-json-schema/v3/internal/profile"
 )
 
 // FormatChecker validates the string representation of a named format.
@@ -35,7 +37,8 @@ func (format FormatFunc) Valid(ctx context.Context, value string) (bool, error) 
 type simpleFormatFunc func(string) bool
 
 type boundedRegexFormat struct {
-	limits Limits
+	patterns patternCompiler
+	limits   Limits
 }
 
 type customFormatChecker struct {
@@ -59,15 +62,15 @@ func (format boundedRegexFormat) Valid(ctx context.Context, value string) (bool,
 		return false, err
 	}
 
-	return validRegexWithLimits(value, format.limits)
+	return format.patterns.validRegexWithLimits(value, format.limits)
 }
 
 func (format customFormatChecker) Valid(ctx context.Context, value string) (bool, error) {
 	return format.checker.Valid(ctx, value)
 }
 
-func standardFormats() map[string]FormatChecker {
-	regexFormat := boundedRegexFormat{limits: DefaultLimits()}
+func builtinFormats(patterns patternCompiler) map[string]FormatChecker {
+	regexFormat := boundedRegexFormat{limits: DefaultLimits(), patterns: patterns}
 	return map[string]FormatChecker{
 		"color":                 simpleFormatFunc(validColor),
 		"date":                  simpleFormatFunc(validDate),
@@ -95,8 +98,9 @@ func standardFormats() map[string]FormatChecker {
 }
 
 func applyStandardFormatLimits(formats map[string]FormatChecker, limits Limits) {
-	if _, standard := formats["regex"].(boundedRegexFormat); standard {
-		formats["regex"] = boundedRegexFormat{limits: limits}
+	if format, standard := formats["regex"].(boundedRegexFormat); standard {
+		format.limits = limits
+		formats["regex"] = format
 	}
 }
 
@@ -321,17 +325,16 @@ func validRelativeJSONPointer(value string) bool {
 	return validJSONPointer(value[index:])
 }
 
-func validRegex(value string) bool {
-	valid, _ := validRegexWithLimits(value, DefaultLimits())
-	return valid
-}
-
-func validRegexWithLimits(value string, limits Limits) (bool, error) {
+func (patterns patternCompiler) validRegexWithLimits(value string, limits Limits) (bool, error) {
 	if len(value) > limits.MaxRegexBytes {
 		return false, &LimitError{
 			Resource: "regular expression bytes",
 			Limit:    limits.MaxRegexBytes,
 		}
+	}
+	if !profile.ECMAScript(patterns.engine) {
+		_, err := patterns.compile(value, limits)
+		return err == nil, nil
 	}
 	escaped := false
 	for _, character := range []byte(value) {
@@ -348,7 +351,7 @@ func validRegexWithLimits(value string, limits Limits) (bool, error) {
 	for _, assertion := range []string{"(?<=", "(?<!", "(?=", "(?!"} {
 		syntaxPattern = strings.ReplaceAll(syntaxPattern, assertion, "(?:")
 	}
-	_, err := compilePatternWithLimits(syntaxPattern, limits)
+	_, err := patterns.compile(syntaxPattern, limits)
 	return err == nil, nil
 }
 

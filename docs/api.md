@@ -5,11 +5,16 @@
 
 The package has one compile-and-validate lifecycle:
 
-1. construct an isolated `Compiler` with options;
+1. choose a regex engine and construct an isolated `Compiler` with options;
 2. compile one schema document into an immutable `Schema`;
 3. reuse that schema concurrently for validation.
 
 ## Construction
+
+The first argument selects the regex grammar for the entire compiler,
+including loaded resources, schema patterns, property patterns and built-in
+asserted regex formats. Choose [an engine](dialects.md#regular-expression-migration)
+explicitly; an unconfigured engine returns `ErrInvalidSchema`.
 
 `NewCompiler` defaults to Draft 2020-12 and `DefaultLimits`. Its options
 select a dialect, replace limits, authorize a resource loader, enable format

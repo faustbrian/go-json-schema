@@ -1,5 +1,6 @@
 // Package jsonschema compiles and evaluates JSON Schemas without implicit
-// network access.
+// network access. Pass ecma.Engine() from the ecma subpackage for the
+// conformance profile, or GoRegexp() for the restricted Go grammar.
 //
 // Dialect selection, schema retrieval, extension registries, format policy,
 // output shape, and resource limits are explicit compiler configuration. A
@@ -10,6 +11,6 @@
 // and required unknown vocabularies fail. Optional retrieval never adds implicit
 // networking, and this module owns no callback/provider shutdown.
 //
-// The module provides a stable v2 API. Compliance claims are made only by the
+// The module provides a stable v3 API. Compliance claims are made only by the
 // generated conformance evidence committed with the module.
 package jsonschema

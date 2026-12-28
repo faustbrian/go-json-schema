@@ -5,6 +5,14 @@ Changelog structure and semantic versioning after v1.
 
 ## Unreleased
 
+### Breaking
+
+- Use `github.com/faustbrian/go-json-schema/v3` and pass a regex engine first to `NewCompiler`.
+  Import `github.com/faustbrian/go-json-schema/v3/ecma` and pass `ecma.Engine()` for v2 validation
+  semantics. `jsonschema.GoRegexp()` uses Go syntax with four-digit Unicode
+  escapes for reviewed schemas and does not link regexp2. See the
+  [migration guide](docs/versioning.md#migrating-to-v3).
+
 ### Changed
 
 - Run CI with this repository's own `scripts/check.sh` and standard tools

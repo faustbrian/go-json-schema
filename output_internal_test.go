@@ -22,7 +22,7 @@ func TestOutputTraversalPropagatesNestedEvaluatorFailures(t *testing.T) {
 	}}}
 	truth := true
 	condition := &schemaPlan{boolean: &truth}
-	pattern, err := compilePattern(".*")
+	pattern, err := ecmaPatterns().compile(".*", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestAnnotationTraversalPropagatesNestedEvaluatorFailures(t *testing.T) {
 	}}}
 	truth := true
 	condition := &schemaPlan{boolean: &truth}
-	pattern, err := compilePattern(".*")
+	pattern, err := ecmaPatterns().compile(".*", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestAnnotationTraversalPropagatesFailuresAfterFlagEvaluation(t *testing.T) 
 	sentinel := errors.New("annotation collection failed")
 	truth := true
 	condition := &schemaPlan{boolean: &truth}
-	pattern, err := compilePattern(".*")
+	pattern, err := ecmaPatterns().compile(".*", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -680,7 +680,7 @@ func TestOutputCollectorCoversDialectAndAssertionBranches(t *testing.T) {
 
 	patternLimits := DefaultLimits()
 	patternLimits.MaxRegexBacktracking = 32
-	pattern, err := compilePatternWithLimits("(?:^){100}", patternLimits)
+	pattern, err := ecmaPatterns().compile("(?:^){100}", patternLimits)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -830,7 +830,7 @@ func TestOutputTraversalPropagatesRegexAndTrackingLimits(t *testing.T) {
 
 	regexLimits := DefaultLimits()
 	regexLimits.MaxRegexBacktracking = 32
-	pattern, err := compilePatternWithLimits("(?:^){100}", regexLimits)
+	pattern, err := ecmaPatterns().compile("(?:^){100}", regexLimits)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -980,7 +980,7 @@ func TestVerboseTraversalSkipsEveryInapplicableChild(t *testing.T) {
 	}}}
 	truth := true
 	passing := &schemaPlan{boolean: &truth}
-	pattern, err := compilePattern("^other$")
+	pattern, err := ecmaPatterns().compile("^other$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1237,7 +1237,7 @@ func TestAnnotationAndOutputTraversalSkipUnappliedSchemas(t *testing.T) {
 	}}}
 	truth := true
 	passing := &schemaPlan{boolean: &truth}
-	pattern, err := compilePattern("^other$")
+	pattern, err := ecmaPatterns().compile("^other$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1536,11 +1536,11 @@ func TestOutputTraversalContinuesAfterSkippedCollectionEntries(t *testing.T) {
 			}),
 		}}}
 	}
-	patternMissing, err := compilePattern("^a$")
+	patternMissing, err := ecmaPatterns().compile("^a$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
-	patternPresent, err := compilePattern("^b$")
+	patternPresent, err := ecmaPatterns().compile("^b$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1618,11 +1618,11 @@ func TestAnnotationTraversalContinuesAfterSkippedCollectionEntries(t *testing.T)
 	annotating := &schemaPlan{annotations: map[string]*jsonValue{
 		"title": {kind: kindString, text: "later"},
 	}}
-	patternMissing, err := compilePattern("^a$")
+	patternMissing, err := ecmaPatterns().compile("^a$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
-	patternPresent, err := compilePattern("^b$")
+	patternPresent, err := ecmaPatterns().compile("^b$", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1732,9 +1732,9 @@ func boolPointer(value bool) *bool { return &value }
 
 func stringPointer(value string) *string { return &value }
 
-func mustCompilePattern(t *testing.T, expression string) *ecmaPattern {
+func mustCompilePattern(t *testing.T, expression string) matcher {
 	t.Helper()
-	pattern, err := compilePattern(expression)
+	pattern, err := ecmaPatterns().compile(expression, DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}

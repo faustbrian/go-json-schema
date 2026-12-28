@@ -32,22 +32,20 @@ now fail construction with `ErrResourceUnavailable`.
 Module releases use repository tags such as `v1.0.0`. The release process is
 in [RELEASING.md](../RELEASING.md).
 
-## Migrating to v2
+## Migrating to v3
 
-The v2 module requires Go 1.27 and uses the import path
-`github.com/faustbrian/go-json-schema/v2`. Upgrade the toolchain and update
-imports before adopting `v2.0.0`; no version-specific source directory is used.
-The exported API is unchanged, but stored regular expressions should be
-reviewed against the [ECMAScript migration guidance](dialects.md#regular-expression-migration).
-URI-template grammar and canonical hostname handling now enforce the selected
-normative contracts.
+Use Go 1.27 or newer and change imports to `github.com/faustbrian/go-json-schema/v3`.
+Replace `NewCompiler(options...)` with `NewCompiler(ecma.Engine(), options...)`
+and import `github.com/faustbrian/go-json-schema/v3/ecma`. This preserves the v2 grammar, operational limits
+and error classification. Keep any application format overrides. A zero
+`RegexEngine` is a configuration error, not a default.
 
-The internal comparison harness retains its published v1 dependency during
-root release preparation. That is a v1 consumer baseline, not v2 qualification;
-the harness will adopt v2 through public module resolution after publication.
+For a fixed schema set, `NewCompiler(jsonschema.GoRegexp(), options...)`
+uses Go's regular expressions without importing `ecma`. Review each pattern,
+including referenced schemas and asserted regex formats, against the
+[grammar differences](dialects.md#regular-expression-migration) and replay
+both accepted and rejected instances. Compilation alone does not establish
+equivalence.
 
-Pending direct-consumer adoption targets also include CloudEvents
-`adapters/golib` (through `adapters/jsonschema`), OpenAPI root and
-`interoperability`, and Schema Registry root and `providers/confluent`.
-They currently consume v1; no v2 reverse dependency is declared until that
-consumer has adopted and qualified the public new major.
+The internal comparison harness pins the published v2 baseline. Its numbers
+do not qualify v3; update it only after the new public tag resolves.

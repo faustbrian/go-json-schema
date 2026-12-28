@@ -215,7 +215,7 @@ func TestUnevaluatedAndPatternKeywordsPropagateTrackingFailures(t *testing.T) {
 
 	regexLimits := DefaultLimits()
 	regexLimits.MaxRegexBacktracking = 32
-	pattern, err := compilePatternWithLimits("(?:^){100}", regexLimits)
+	pattern, err := ecmaPatterns().compile("(?:^){100}", regexLimits)
 	if err != nil {
 		t.Fatal(err)
 	}

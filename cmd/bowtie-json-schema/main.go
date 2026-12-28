@@ -13,7 +13,8 @@ import (
 	"io"
 	"os"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 var supportedDialects = []jsonschema.Dialect{
@@ -188,7 +189,9 @@ func (state *harness) run(ctx context.Context, request runCommand) (response run
 	}
 	compilerFactory := state.compilerFactory
 	if compilerFactory == nil {
-		compilerFactory = jsonschema.NewCompiler
+		compilerFactory = func(options ...jsonschema.Option) (*jsonschema.Compiler, error) {
+			return jsonschema.NewCompiler(ecma.Engine(), options...)
+		}
 	}
 	compiler, err := compilerFactory(
 		jsonschema.WithDialect(state.dialect),

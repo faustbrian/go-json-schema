@@ -8,7 +8,8 @@ import (
 	"testing"
 	"time"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestURITemplateValidationTerminatesForFiniteExpressions(t *testing.T) {
@@ -42,7 +43,7 @@ func TestURITemplateValidationTerminatesForFiniteExpressions(t *testing.T) {
 	for _, dialect := range []jsonschema.Dialect{
 		jsonschema.Draft6, jsonschema.Draft7, jsonschema.Draft201909, jsonschema.Draft202012,
 	} {
-		compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect), jsonschema.WithFormatAssertion())
+		compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect), jsonschema.WithFormatAssertion())
 		if err != nil {
 			t.Fatal(err)
 		}

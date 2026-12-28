@@ -19,11 +19,12 @@ default-port, dot-segment, or unreserved-percent spellings from bypassing
 resource identity checks.
 
 Owned work is bounded as documented in [limits.md](limits.md). Evaluation
-patterns use an ECMAScript-compatible engine so lookaround and backreferences
+patterns with `ecma.Engine()` use an ECMAScript-compatible engine so lookaround and backreferences
 retain schema semantics. Because those constructs can backtrack, every match
 has an explicit stack bound and timeout in addition to pattern count and byte
 limits. Timeout errors discard the engine's input-bearing error and return a
-typed, redacted `LimitError`. IDNA validation uses registration, lookup
+typed, redacted `LimitError`. The Go profile uses linear-time matching
+without stack or wall-clock guards. IDNA validation uses registration, lookup
 mapping, contextual, bidi, canonical Punycode, and DNS length rules.
 Asserted `regex` format values use the same configured byte bound before
 compilation.

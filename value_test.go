@@ -6,7 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 type panickingJSONValue struct{}
@@ -26,7 +27,7 @@ func (value failingJSONValue) MarshalJSON() ([]byte, error) {
 func TestValidateValuePreservesExactNumbersAndInputOwnership(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,7 @@ func TestValidateValuePreservesExactNumbersAndInputOwnership(t *testing.T) {
 func TestValidateValueContainsJSONMarshalerPanics(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +102,7 @@ func TestValidateValueRedactsJSONMarshalerErrors(t *testing.T) {
 
 	const secret = "sensitive JSON marshaler error"
 	marshalError := errors.New(secret)
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +124,7 @@ func TestValidateValueBoundsEncodingAndClassifiesFailures(t *testing.T) {
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxInputBytes = 8
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +145,7 @@ func TestValidateValueBoundsEncodingAndClassifiesFailures(t *testing.T) {
 func TestValidateValueOutputUsesSelectedForm(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}

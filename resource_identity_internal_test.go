@@ -15,8 +15,9 @@ func TestResourceIndexFailuresPropagateAcrossDeferredPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil,
-		len(raw), false, false, standardFormats(), nil,
+		len(raw), false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	if _, err := compiler.resolveReference(root, "#/unknown"); !errors.Is(err, ErrInvalidSchema) {
 		t.Fatalf("got %v, want deferred indexing error", err)
@@ -39,8 +40,9 @@ func TestLoadedResourceCannotReplaceAnIndexedResource(t *testing.T) {
 		return []byte(raw), nil
 	})
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), loader,
-		len(raw), false, false, standardFormats(), nil,
+		len(raw), false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	if _, err := compiler.loadResource("https://example.test/other"); !errors.Is(err, ErrInvalidSchema) {
 		t.Fatalf("got %v, want duplicate resource error", err)
@@ -54,8 +56,9 @@ func TestBundledMetaSchemaLoadingPropagatesCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		ctx, root, Draft202012, DefaultLimits(), nil, 2, false, false,
-		standardFormats(), nil,
+		builtinFormats(ecmaPatterns()), nil,
 	)
 	if _, err := compiler.loadResource(string(Draft202012)); !errors.Is(err, context.Canceled) {
 		t.Fatalf("got %v, want context cancellation", err)

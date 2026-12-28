@@ -20,8 +20,8 @@ test realistic worst cases before reducing a value.
 | `MaxSchemaNodes` | Compiled schema and subschema plans |
 | `MaxCombinatorBranches` | Schema-array fan-out |
 | `MaxRegexCount` / `MaxRegexBytes` | Compiled schema pattern count / each schema-pattern or asserted regex-format byte size |
-| `MaxRegexBacktracking` | Backtracking stack slots per match |
-| `MaxRegexMatchMilliseconds` | Approximate wall-clock duration per match |
+| `MaxRegexBacktracking` | ECMAScript backtracking stack slots per match |
+| `MaxRegexMatchMilliseconds` | Approximate ECMAScript wall-clock duration per match |
 | `MaxReferenceDepth` | Nested reference evaluation |
 | `MaxDynamicScopeDepth` | Recursive/dynamic resource scope |
 | `MaxEvaluationOps` | Total deterministic evaluation work |

@@ -238,7 +238,7 @@ func TestVerboseApplicatorHelpersPropagateChildFailures(t *testing.T) {
 			return KeywordResult{}, sentinel
 		}),
 	}}}
-	pattern, err := compilePattern("^x")
+	pattern, err := ecmaPatterns().compile("^x", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -294,7 +294,7 @@ func TestVerboseApplicatorHelpersIgnoreInapplicableInstances(t *testing.T) {
 	t.Parallel()
 
 	truth := true
-	pattern, err := compilePattern("^x")
+	pattern, err := ecmaPatterns().compile("^x", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -494,7 +494,7 @@ func TestVerboseHelperLimitAndExhaustionBoundaries(t *testing.T) {
 
 	limits := DefaultLimits()
 	limits.MaxRegexBacktracking = 32
-	pattern, err := compilePatternWithLimits("(?:^){100}", limits)
+	pattern, err := ecmaPatterns().compile("(?:^){100}", limits)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -627,7 +627,7 @@ func TestOutputTraversalPropagatesSpecificNestedFailures(t *testing.T) {
 
 	sentinel := errors.New("nested output failure")
 	truth := true
-	pattern, err := compilePattern("x")
+	pattern, err := ecmaPatterns().compile("x", DefaultLimits())
 	if err != nil {
 		t.Fatal(err)
 	}

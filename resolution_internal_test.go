@@ -17,8 +17,9 @@ func TestReferenceResolverRejectsMalformedPointersAndSources(t *testing.T) {
 		t.Fatal(err)
 	}
 	compiler := newSchemaCompiler(
+		ecmaPatterns(),
 		context.Background(), root, Draft202012, DefaultLimits(), nil,
-		len(raw), false, false, standardFormats(), nil,
+		len(raw), false, false, builtinFormats(ecmaPatterns()), nil,
 	)
 	for _, reference := range []string{
 		"%", "https://example.test/?%", "#/missing", "#/array/01", "#/array/-1", "#/array/1",
@@ -69,8 +70,9 @@ func TestResourceLoadingClassifiesEveryFailureBoundary(t *testing.T) {
 	newCompiler := func(loader ResourceLoader) *schemaCompiler {
 		root := &jsonValue{kind: kindObject, object: make(map[string]*jsonValue)}
 		return newSchemaCompiler(
+			ecmaPatterns(),
 			context.Background(), root, Draft202012, DefaultLimits(), loader,
-			2, false, false, standardFormats(), nil,
+			2, false, false, builtinFormats(ecmaPatterns()), nil,
 		)
 	}
 

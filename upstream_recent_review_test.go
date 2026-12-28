@@ -7,7 +7,8 @@ import (
 	"os"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestReviewedOfficialRecentFormatVectors(t *testing.T) {
@@ -43,6 +44,7 @@ func TestReviewedOfficialRecentFormatVectors(t *testing.T) {
 					t.Fatalf("unsupported reviewed dialect %q", dialectName)
 				}
 				compiler, err := jsonschema.NewCompiler(
+					ecma.Engine(),
 					jsonschema.WithDialect(dialect),
 					jsonschema.WithFormatAssertion(),
 				)

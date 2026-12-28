@@ -3,7 +3,7 @@ package jsonschema_test
 import (
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
 )
 
 func TestOfficialUniqueItemsFixtures(t *testing.T) {

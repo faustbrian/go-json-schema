@@ -9,13 +9,14 @@ import (
 	"slices"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestBasicOutputPreservesReferenceEvaluationPath(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +95,7 @@ func TestBasicOutputPreservesReferenceEvaluationPath(t *testing.T) {
 func TestVerboseOutputIncludesEveryEvaluatedKeyword(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +146,7 @@ func TestVerboseOutputIncludesEveryEvaluatedKeyword(t *testing.T) {
 func TestVerboseOutputIncludesSuccessfulAndFailedReferenceApplications(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +198,7 @@ func TestVerboseOutputIncludesSuccessfulAndFailedReferenceApplications(t *testin
 func TestVerboseOutputRetainsEveryApplicatorBranch(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +244,7 @@ func TestVerboseOutputRetainsEveryApplicatorBranch(t *testing.T) {
 func TestVerboseOutputExpandsArrayApplicators(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,7 +284,7 @@ func TestVerboseOutputExpandsArrayApplicators(t *testing.T) {
 func TestVerboseOutputExpandsObjectApplicators(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -356,7 +357,7 @@ func TestVerboseOutputOmitsInactiveConditionalBranches(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
-			compiler, err := jsonschema.NewCompiler()
+			compiler, err := jsonschema.NewCompiler(ecma.Engine())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -446,7 +447,7 @@ func TestVerboseOutputExpandsFailedApplicatorFamilies(t *testing.T) {
 			if test.dialect != "" {
 				options = append(options, jsonschema.WithDialect(test.dialect))
 			}
-			compiler, err := jsonschema.NewCompiler(options...)
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), options...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -476,7 +477,7 @@ func TestVerboseOutputExpandsFailedApplicatorFamilies(t *testing.T) {
 func TestVerboseOutputRetainsAnnotationResults(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -591,7 +592,7 @@ func TestBasicOutputIdentifiesFailedValidationKeywords(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler(test.options...)
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), test.options...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -622,7 +623,7 @@ func TestBasicOutputIdentifiesFailedValidationKeywords(t *testing.T) {
 func TestBasicAnnotationsPreserveReferenceEvaluationPath(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -656,7 +657,7 @@ func TestBasicAnnotationsPreserveReferenceEvaluationPath(t *testing.T) {
 func TestBasicOutputPreservesDynamicReferenceEvaluationPath(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -684,7 +685,7 @@ func TestBasicOutputPreservesDynamicReferenceEvaluationPath(t *testing.T) {
 func TestBasicOutputIncludesUnevaluatedKeywordFailures(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -788,7 +789,7 @@ func runOfficialOutputFixture(
 		t.Fatal(err)
 	}
 
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(dialect))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(dialect))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -849,6 +850,7 @@ func assertOutputMatchesOfficialSchema(
 		return os.ReadFile(outputSchemaPath)
 	})
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(dialect),
 		jsonschema.WithResourceLoader(loader),
 	)

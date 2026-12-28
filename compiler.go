@@ -4,12 +4,15 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+
+	"github.com/faustbrian/go-json-schema/v3/internal/profile"
 )
 
 // Option configures a Compiler without mutating shared global state.
 type Option func(*compilerConfig) error
 
 type compilerConfig struct {
+	patterns      patternCompiler
 	dialect       Dialect
 	limits        Limits
 	loader        ResourceLoader
@@ -147,6 +150,7 @@ func formatCheckerIsNil(checker FormatChecker) bool {
 // independent caches but require those callbacks to support concurrent use.
 // A zero Compiler is not a configured compiler; construct it with NewCompiler.
 type Compiler struct {
+	patterns      patternCompiler
 	dialect       Dialect
 	limits        Limits
 	loader        ResourceLoader
@@ -157,17 +161,23 @@ type Compiler struct {
 	vocabularies  map[string]registeredVocabulary
 }
 
-// NewCompiler constructs an isolated compiler. Draft 2020-12 is the explicit
+// NewCompiler constructs an isolated compiler with an explicit regex engine.
+// A zero RegexEngine returns ErrInvalidSchema. Draft 2020-12 is the explicit
 // default when no dialect option is supplied. Options run synchronously, in
 // order; nil options reject and option panics are not contained. Construction
 // prepares the bundled meta-schema with default budgets/background context,
 // without application IO. Application limits apply to later compile/evaluation
 // work rather than constructor meta-schema preparation.
-func NewCompiler(options ...Option) (*Compiler, error) {
+func NewCompiler(engine RegexEngine, options ...Option) (*Compiler, error) {
+	if !profile.Configured(engine) {
+		return nil, fmt.Errorf("%w: select a regular expression engine", ErrInvalidSchema)
+	}
+	patterns := patternCompiler{engine: engine}
 	config := compilerConfig{
+		patterns:     patterns,
 		dialect:      Draft202012,
 		limits:       DefaultLimits(),
-		formats:      standardFormats(),
+		formats:      builtinFormats(patterns),
 		vocabularies: make(map[string]registeredVocabulary),
 	}
 
@@ -179,7 +189,7 @@ func NewCompiler(options ...Option) (*Compiler, error) {
 			return nil, fmt.Errorf("compiler option %d: %w", index, err)
 		}
 	}
-	return newCompiler(config, compileOfficialMetaSchema)
+	return newCompiler(config, patterns.compileOfficialMetaSchema)
 }
 
 func newCompiler(
@@ -189,6 +199,7 @@ func newCompiler(
 	formats := cloneFormats(config.formats)
 	applyStandardFormatLimits(formats, config.limits)
 	compiler := &Compiler{
+		patterns:      config.patterns,
 		dialect:       config.dialect,
 		limits:        config.limits,
 		loader:        config.loader,
@@ -266,6 +277,7 @@ func (compiler *Compiler) Compile(ctx context.Context, raw []byte) (*Schema, err
 	}
 
 	schemaCompiler := newSchemaCompiler(
+		compiler.patterns,
 		ctx,
 		value,
 		compiler.dialect,

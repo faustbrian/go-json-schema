@@ -5,7 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestOfficialAnchorFixtures(t *testing.T) {
@@ -31,7 +32,7 @@ func TestOfficialAnchorFixtures(t *testing.T) {
 func TestEscapedLocalJSONPointerReference(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +55,7 @@ func TestEscapedLocalJSONPointerReference(t *testing.T) {
 func TestReplacingReferenceIgnoresSiblingIdentifier(t *testing.T) {
 	t.Parallel()
 
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(jsonschema.Draft7))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(jsonschema.Draft7))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +189,7 @@ func TestAnchorKeywordsDoNotLeakIntoEarlierDialects(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			compiler, err := jsonschema.NewCompiler(jsonschema.WithDialect(test.dialect))
+			compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithDialect(test.dialect))
 			if err != nil {
 				t.Fatal(err)
 			}

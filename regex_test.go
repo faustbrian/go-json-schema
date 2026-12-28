@@ -3,9 +3,11 @@ package jsonschema_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestPatternUsesECMAScriptLookaroundAndBackreferences(t *testing.T) {
@@ -24,7 +26,7 @@ func TestPatternUsesECMAScriptLookaroundAndBackreferences(t *testing.T) {
 		{name: "backreference mismatch", pattern: `(a)\1`, instance: `"ab"`, valid: false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			compiler, err := jsonschema.NewCompiler()
+			compiler, err := jsonschema.NewCompiler(ecma.Engine())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -49,12 +51,38 @@ func TestPatternUsesECMAScriptLookaroundAndBackreferences(t *testing.T) {
 	}
 }
 
+func TestPatternMatchingDeadlineIsBounded(t *testing.T) {
+	t.Parallel()
+
+	limits := jsonschema.DefaultLimits()
+	limits.MaxRegexBacktracking = 100_000_000
+	limits.MaxRegexMatchMilliseconds = 1
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
+	if err != nil {
+		t.Fatal(err)
+	}
+	schema, err := compiler.Compile(t.Context(), []byte(`{"pattern":"(a+)+$"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	subject := "\"" + strings.Repeat("a", 10_000) + "!private-marker\""
+	_, err = schema.Validate(t.Context(), []byte(subject))
+	var limit *jsonschema.LimitError
+	if !errors.Is(err, jsonschema.ErrLimitExceeded) || !errors.As(err, &limit) ||
+		limit.Resource != "regular expression match milliseconds" || limit.Limit != 1 {
+		t.Fatalf("got %v, want the configured match deadline", err)
+	}
+	if strings.Contains(err.Error(), "private-marker") {
+		t.Fatal("match error exposed the subject")
+	}
+}
+
 func TestPatternBacktrackingIsBounded(t *testing.T) {
 	t.Parallel()
 
 	limits := jsonschema.DefaultLimits()
 	limits.MaxRegexBacktracking = 32
-	compiler, err := jsonschema.NewCompiler(jsonschema.WithLimits(limits))
+	compiler, err := jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithLimits(limits))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,6 +109,7 @@ func TestRegexFormatCompilationUsesConfiguredByteLimit(t *testing.T) {
 	limits := jsonschema.DefaultLimits()
 	limits.MaxRegexBytes = 3
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithFormatAssertion(),
 	)
@@ -105,6 +134,7 @@ func TestRegexFormatCompilationUsesConfiguredByteLimit(t *testing.T) {
 	}
 
 	override, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithLimits(limits),
 		jsonschema.WithFormatAssertion(),
 		jsonschema.WithFormat("regex", jsonschema.FormatFunc(func(

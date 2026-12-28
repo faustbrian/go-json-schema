@@ -6,6 +6,8 @@ import (
 	"io/fs"
 	"testing"
 	"testing/fstest"
+
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 type structLoader struct{}
@@ -25,7 +27,7 @@ func TestCompilerInternalOptionAndLimitEdges(t *testing.T) {
 
 	limits := DefaultLimits()
 	limits.MaxInputBytes = 0
-	if _, err := NewCompiler(WithLimits(limits)); !errors.Is(err, ErrLimitExceeded) {
+	if _, err := NewCompiler(ecma.Engine(), WithLimits(limits)); !errors.Is(err, ErrLimitExceeded) {
 		t.Fatalf("got %v, want ErrLimitExceeded", err)
 	}
 	if !resourceLoaderIsNil(nil) || resourceLoaderIsNil(structLoader{}) {
@@ -42,7 +44,7 @@ func TestCompilerInternalOptionAndLimitEdges(t *testing.T) {
 	if _, err := compiler.Compile(context.Background(), []byte(`true`)); !errors.Is(err, ErrInvalidSchema) {
 		t.Fatalf("got %v, want ErrInvalidSchema", err)
 	}
-	compiler, err := NewCompiler()
+	compiler, err := NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,9 +54,10 @@ func TestCompilerInternalOptionAndLimitEdges(t *testing.T) {
 	}
 
 	_, err = newCompiler(compilerConfig{
+		patterns:     ecmaPatterns(),
 		dialect:      Draft202012,
 		limits:       DefaultLimits(),
-		formats:      standardFormats(),
+		formats:      builtinFormats(ecmaPatterns()),
 		vocabularies: make(map[string]registeredVocabulary),
 	}, func(Dialect) (*Schema, error) {
 		return nil, fs.ErrNotExist
@@ -65,8 +68,9 @@ func TestCompilerInternalOptionAndLimitEdges(t *testing.T) {
 
 	metaFailure := errors.New("meta-schema evaluator failed")
 	compiler = &Compiler{
-		dialect: Draft202012,
-		limits:  DefaultLimits(),
+		patterns: ecmaPatterns(),
+		dialect:  Draft202012,
+		limits:   DefaultLimits(),
 		metaSchema: &Schema{plan: &schemaPlan{custom: []compiledKeyword{{
 			name: "failure",
 			evaluator: KeywordEvaluatorFunc(func(
@@ -84,10 +88,10 @@ func TestCompilerInternalOptionAndLimitEdges(t *testing.T) {
 func TestOfficialMetaSchemaLoaderEdges(t *testing.T) {
 	t.Parallel()
 
-	if _, err := compileOfficialMetaSchema("unsupported"); !errors.Is(err, ErrUnsupportedDialect) {
+	if _, err := ecmaPatterns().compileOfficialMetaSchema("unsupported"); !errors.Is(err, ErrUnsupportedDialect) {
 		t.Fatalf("got %v, want ErrUnsupportedDialect", err)
 	}
-	if _, err := compileOfficialMetaSchemaFrom(
+	if _, err := ecmaPatterns().compileOfficialMetaSchemaFrom(
 		Draft202012,
 		fstest.MapFS{},
 		map[string]string{string(Draft202012): "missing.json"},

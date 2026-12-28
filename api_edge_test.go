@@ -7,7 +7,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func TestCustomKeywordValuesExposeExactReadOnlyViews(t *testing.T) {
@@ -80,6 +81,7 @@ func TestCustomKeywordValuesExposeExactReadOnlyViews(t *testing.T) {
 	}
 
 	compiler, err := jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft7),
 		jsonschema.WithVocabulary(
 			"https://vocab.example.test/probe",
@@ -170,7 +172,7 @@ func TestCompilerOptionsRejectInvalidRegistrations(t *testing.T) {
 		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if _, err := jsonschema.NewCompiler(test.options...); err == nil {
+			if _, err := jsonschema.NewCompiler(ecma.Engine(), test.options...); err == nil {
 				t.Fatal("expected registration error")
 			}
 		})
@@ -287,7 +289,7 @@ func TestValidationEntryPointsRejectInvalidCallState(t *testing.T) {
 		}
 	}
 
-	compiler, err := jsonschema.NewCompiler()
+	compiler, err := jsonschema.NewCompiler(ecma.Engine())
 	if err != nil {
 		t.Fatal(err)
 	}

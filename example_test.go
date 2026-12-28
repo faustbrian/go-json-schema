@@ -5,7 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	jsonschema "github.com/faustbrian/go-json-schema/v2"
+	jsonschema "github.com/faustbrian/go-json-schema/v3"
+	"github.com/faustbrian/go-json-schema/v3/ecma"
 )
 
 func must[T any](value T, err error) T {
@@ -18,6 +19,7 @@ func must[T any](value T, err error) T {
 
 func Example() {
 	compiler := must(jsonschema.NewCompiler(
+		ecma.Engine(),
 		jsonschema.WithDialect(jsonschema.Draft202012),
 	))
 	schema := must(compiler.Compile(
@@ -36,7 +38,7 @@ func Example() {
 }
 
 func ExampleSchema_ValidateValue() {
-	compiler := must(jsonschema.NewCompiler())
+	compiler := must(jsonschema.NewCompiler(ecma.Engine()))
 	schema := must(compiler.Compile(
 		context.Background(),
 		[]byte(`{"type":"number","multipleOf":0.1}`),
@@ -56,7 +58,7 @@ func ExampleMapLoader() {
 			"minLength":1
 		}`),
 	}))
-	compiler := must(jsonschema.NewCompiler(jsonschema.WithResourceLoader(loader)))
+	compiler := must(jsonschema.NewCompiler(ecma.Engine(), jsonschema.WithResourceLoader(loader)))
 	schema := must(compiler.Compile(
 		context.Background(),
 		[]byte(`{"$ref":"https://schemas.example.test/name"}`),
@@ -69,7 +71,7 @@ func ExampleMapLoader() {
 }
 
 func ExampleSchema_ValidateOutput() {
-	compiler := must(jsonschema.NewCompiler())
+	compiler := must(jsonschema.NewCompiler(ecma.Engine()))
 	schema := must(compiler.Compile(context.Background(), []byte(`{"type":"string"}`)))
 
 	output := must(schema.ValidateOutput(

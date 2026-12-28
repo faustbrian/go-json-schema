@@ -18,8 +18,8 @@ func TestFormatHelpersCoverSecurityAndSyntaxEdges(t *testing.T) {
 	}
 
 	assertFormatResult(t, validColor, false, "#12g", "#12345")
-	assertFormatResult(t, validRegex, true, `\\`, `(?=a)a`, `(?<=a)b`, `[^]`)
-	assertFormatResult(t, validRegex, false, `\q`, `(?P<x>a)`, `(?P=x)`, `(`)
+	assertFormatResult(t, validECMARegex, true, `\\`, `(?=a)a`, `(?<=a)b`, `[^]`)
+	assertFormatResult(t, validECMARegex, false, `\q`, `(?P<x>a)`, `(?P=x)`, `(`)
 	mailbox := func(value string) bool { return validMailbox(value, false) }
 	assertFormatResult(t, mailbox, true,
 		`"quoted\\\"value"@example.test`,
@@ -82,11 +82,11 @@ func TestRegexLimitIncludesExactBoundary(t *testing.T) {
 
 	limits := DefaultLimits()
 	limits.MaxRegexBytes = 3
-	valid, err := validRegexWithLimits("abc", limits)
+	valid, err := ecmaPatterns().validRegexWithLimits("abc", limits)
 	if err != nil || !valid {
 		t.Fatalf("exact limit: valid=%t err=%v", valid, err)
 	}
-	valid, err = validRegexWithLimits("abcd", limits)
+	valid, err = ecmaPatterns().validRegexWithLimits("abcd", limits)
 	if valid || !errors.Is(err, ErrLimitExceeded) {
 		t.Fatalf("over limit: valid=%t err=%v", valid, err)
 	}
