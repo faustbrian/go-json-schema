@@ -1,0 +1,2 @@
+- LimitError: changed from LimitError to github.com/faustbrian/go-json-schema/v3/internal/budget.LimitError
+- NewCompiler: changed from func(...Option) (*Compiler, error) to func(RegexEngine, ...Option) (*Compiler, error)

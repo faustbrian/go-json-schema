@@ -40,6 +40,12 @@ and import `github.com/faustbrian/go-json-schema/v3/ecma`. This preserves the v2
 and error classification. Keep any application format overrides. A zero
 `RegexEngine` is a configuration error, not a default.
 
+`LimitError` now aliases the shared budget type. Existing keyed literals,
+`errors.As` with `*jsonschema.LimitError` and `errors.Is` with `ErrLimitExceeded`
+still work. Code using reflection to identify the type by its package path
+must switch to typed error checks. The [v2 to v3 API comparison](../scripts/api-v2-to-v3.txt)
+lists both incompatible changes.
+
 For a fixed schema set, `NewCompiler(jsonschema.GoRegexp(), options...)`
 uses Go's regular expressions without importing `ecma`. Review each pattern,
 including referenced schemas and asserted regex formats, against the
